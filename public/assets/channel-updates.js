@@ -1,19 +1,20 @@
+import {isPublishedFanVideo} from './youtube-rules.js?v=published-20261203';
 // Retry only failed fan feeds. Official API requests keep their existing cadence.
 export const CHANNEL_RETRY_DELAYS = [60_000, 5 * 60_000, 15 * 60_000];
 const stamp = value => Date.parse(value) || 0;
 const failed = item => item.status === 'unavailable';
-const validVideo = video => video === null || (video && /^[\w-]{11}$/.test(video.id || '')
-  && video.format === 'video' && typeof video.title === 'string' && video.title
-  && Number.isFinite(Date.parse(video.publishedAt)));
+const validVideo = (video,channelId,now) => video === null || isPublishedFanVideo(video,now,channelId);
 
-export function mergeChannelUpdates(previous, incoming) {
+export function mergeChannelUpdates(previous, incoming, now = Date.now()) {
   if (!incoming || !Array.isArray(incoming.items)
     || !Number.isFinite(Date.parse(incoming.checkedAt))) throw new Error('INVALID_CHANNEL_RESPONSE');
-  const old = new Map((previous?.items || []).map(item => [item.channelId, item]));
+  const old = new Map((previous?.items || []).map(item => [item.channelId,
+    item.latest && !isPublishedFanVideo(item.latest,now,item.channelId)?{...item,latest:null,checkedAt:null,status:'unavailable'}:item]));
   const seen = new Set();
   for (const item of incoming.items) {
     if (!item || !/^UC[\w-]{22}$/.test(item.channelId || '') || seen.has(item.channelId)
-      || !['ok','empty','limited','unavailable'].includes(item.status) || !validVideo(item.latest)
+      || !['ok','empty','limited','unavailable'].includes(item.status) || !validVideo(item.latest,item.channelId,now)
+      || (item.invalidatedVideoIds!==undefined && (!Array.isArray(item.invalidatedVideoIds) || !item.invalidatedVideoIds.every(id=>/^[\w-]{11}$/.test(id))))
       || (item.status === 'ok' && !item.latest) || (item.status === 'empty' && item.latest)
       || (item.checkedAt !== null && !Number.isFinite(Date.parse(item.checkedAt)))) throw new Error('INVALID_CHANNEL_RESPONSE');
     seen.add(item.channelId);
@@ -23,6 +24,8 @@ export function mergeChannelUpdates(previous, incoming) {
     const item = incoming.mode === 'unavailable' ? {...row, status:'unavailable'} : row;
     const prior = old.get(item.channelId);
     if (!prior) return item;
+    // An explicit API rejection overrides the retention rule, including partial failures.
+    if (item.invalidatedVideoIds?.includes(prior.latest?.id) && stamp(incoming.checkedAt)>=stamp(prior.checkedAt)) return item;
     // An old cache or fallback must not replace a more recently verified result.
     if (stamp(prior.checkedAt) > stamp(item.checkedAt)
       || (['limited','unavailable'].includes(item.status) && !item.latest && prior.latest)) {

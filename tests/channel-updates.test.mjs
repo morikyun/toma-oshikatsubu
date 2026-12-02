@@ -4,8 +4,8 @@ import {createChannelUpdater,mergeChannelUpdates,CHANNEL_RETRY_DELAYS} from '../
 
 const a='UCaaaaaaaaaaaaaaaaaaaaaa', b='UCbbbbbbbbbbbbbbbbbbbbbb';
 const earlier='2026-11-17T04:00:00Z', later='2026-11-26T13:00:00Z';
-const video=(id='aaaaaaaaaaa')=>({id,title:'通常動画・ライブ配信',format:'video',publishedAt:'2026-11-16T00:00:00Z'});
-const item=(channelId=a,checkedAt=earlier,latest=video(),status='ok')=>({channelId,checkedAt,latest,status});
+const video=(id='aaaaaaaaaaa')=>({id,title:'通常動画・ライブ配信',format:'video',channelId:a,publicationStatus:'published',publishedAt:'2026-11-16T00:00:00Z'});
+const item=(channelId=a,checkedAt=earlier,latest=video(),status='ok')=>({channelId,checkedAt,latest:latest?{...latest,channelId}:null,status});
 const data=(items=[item()],checkedAt=earlier)=>({items,checkedAt,stale:items.some(i=>['limited','unavailable'].includes(i.status))});
 function harness(load,initialData=data()) {
   const scheduled=new Map(),renders=[],failures=[];let serial=0;
@@ -73,4 +73,20 @@ test('leaving the page aborts requests, cancels retries and ignores late respons
   assert.equal(signal.aborted,true);assert.equal(h.renders.length,0);assert.equal(h.scheduled.size,0);
   const failed=harness(async()=>{throw new Error('offline');});await failed.updater.start();failed.updater.stop();
   assert.equal(failed.scheduled.size,0);
+});
+
+test('legacy unverified and future videos cannot enter the display or be retained as fallback',()=>{
+  const legacy={...video(),publicationStatus:undefined};
+  const future={...video(),publishedAt:'2099-01-01T00:00:00Z'};
+  for(const unsafe of [legacy,future]){
+    assert.throws(()=>mergeChannelUpdates(data(),data([item(a,later,unsafe)],later)),/INVALID_CHANNEL_RESPONSE/);
+    const result=mergeChannelUpdates(data([item(a,earlier,unsafe)]),data([item(a,later,null,'unavailable')],later));
+    assert.equal(result.items[0].latest,null);
+  }
+});
+test('explicit API invalidation clears the previous video even when another update failed',()=>{
+  const update=data([{...item(a,earlier,null,'unavailable'),invalidatedVideoIds:['aaaaaaaaaaa']}],later);
+  assert.equal(mergeChannelUpdates(data(),update).items[0].latest,null);
+  const stale={...update,checkedAt:'2026-11-16T00:00:00Z'};
+  assert.equal(mergeChannelUpdates(data(),stale).items[0].latest.id,'aaaaaaaaaaa');
 });

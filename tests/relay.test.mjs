@@ -7,8 +7,8 @@ import {relayPage,relayEntrance,RELAY_PATH,RELAY_START,RELAY_GROUP} from '../src
 import {eventIsCurrent} from '../public/assets/event-dates.js';
 
 test('relay examples are labeled, copy targets are unique, and the confirmed group is linked',()=>{
- const html=relayPage(Date.parse('2026-11-28T00:00:00+09:00'));
- assert.equal(RELAY_START,'2026-11-28');assert.ok(!html.includes('12/6'));
+ const html=relayPage(Date.parse('2026-12-04T00:00:00+09:00'));
+ assert.equal(RELAY_START,'2026-12-04');assert.ok(!html.includes('12/6'));
  assert.match(html,/実際の参加者の投稿ではありません/);assert.match(html,/AI生成/);
  assert.ok(html.includes(RELAY_GROUP));assert.match(html,/ファンによる自主企画/);
  const ids=new Set(),targets=[];let cards=0;

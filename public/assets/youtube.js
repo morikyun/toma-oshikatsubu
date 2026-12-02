@@ -1,6 +1,6 @@
 import {translate,localizeFragment,localPath} from './i18n.js?v=fan-retry-20261126';
-import {latestVideo,channelStatus,scheduleEvents,scheduleStatus,officialVideos,officialVideoStatus,officialLatestVideos,officialLatestStatus,latestDigestUrl} from './youtube-views.js?v=i18n-zh-20261125';
-import {createChannelUpdater} from './channel-updates.js?v=fan-retry-20261126';
+import {latestVideo,channelStatus,scheduleEvents,scheduleStatus,officialVideos,officialVideoStatus,officialLatestVideos,officialLatestStatus,latestDigestUrl} from './youtube-views.js?v=published-20261203';
+import {createChannelUpdater} from './channel-updates.js?v=published-20261203';
 
 const cards=[...document.querySelectorAll('[data-channel-id]')];
 const scheduleAreas=[...document.querySelectorAll('[data-youtube-schedule]')];
