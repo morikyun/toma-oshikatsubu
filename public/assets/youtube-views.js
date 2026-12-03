@@ -1,16 +1,16 @@
-import {liveEnjoymentTitle} from './youtube-rules.js';
+import {liveEnjoymentTitle,isPublishedFanVideo} from './youtube-rules.js?v=published-20261203';
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validId = id => /^[\w-]{11}$/.test(id || '');
 const link = (url,text,cls='text-link')=>`<a class="${cls}" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${text} <span aria-hidden="true">↗</span><span class="sr-only">（YouTube・新しいタブ）</span></a>`;
 export const youtubeDate = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'}).format(new Date(value)) : '未確認';
-export function latestVideo(item) {
+export function latestVideo(item, now = Date.now()) {
   const v=item?.latest;
-  if (!v || !validId(v.id)) return '<div class="latest-missing">通常動画・配信はチャンネルからご覧いただけます。</div>';
+  if (!isPublishedFanVideo(v,now,item?.channelId)) return '<div class="latest-missing">通常動画・配信はチャンネルからご覧いただけます。</div>';
   const href='https://www.youtube.com/watch?v='+v.id;
   return `<div class="channel-latest"><a class="video-image" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${escape(v.title)}をYouTubeで見る（新しいタブ）"><img translate="no" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${escape(v.title)}" width="480" height="360" loading="lazy"><span class="play" aria-hidden="true">▶</span></a><p class="latest-meta"><span>${['unavailable','limited'].includes(item.status)?'前回取得した動画':'新着動画'}</span><time datetime="${escape(v.publishedAt)}">${youtubeDate(v.publishedAt)} 公開</time></p><h4 translate="no">${escape(v.title)}</h4>${link(href,'この動画を見る','button latest-button')}</div>`;
 }
 export function channelStatus(data) {
-  const prefix=data.stale?'一部は前回の情報、またはチャンネルへのリンクを表示しています。':'公開日時が新しいチャンネルから表示。';
+  const prefix=data.stale || data.items?.some(item=>item.latest && !isPublishedFanVideo(item.latest,Date.now(),item.channelId))?'一部は前回の情報、またはチャンネルへのリンクを表示しています。':'公開日時が新しいチャンネルから表示。';
   return `${prefix} 確認：${youtubeDate(data.checkedAt)}（日本時間）`;
 }
 export function officialVideoStatus(data = {}) {

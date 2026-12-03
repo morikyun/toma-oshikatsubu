@@ -119,7 +119,7 @@ for(const locale of locales.filter(locale=>locale.code!=='ja'))test(`${locale.co
   const ui=createTranslator({runtime:ja.runtime},{runtime:catalogs[locale.code].runtime},locale.code);
   const now=Date.parse('2026-11-25T03:00:00Z'),date='2026-11-24T10:00:00Z',title='原題のまま & <安全な動画>';
   const channel={channelId:'UC'+'a'.repeat(22),name:'總水とおま'};
-  const latest={id:'a'.repeat(11),title,channelId:channel.channelId,publishedAt:date,format:'video',embeddable:true};
+  const latest={id:'a'.repeat(11),title,channelId:channel.channelId,publishedAt:date,format:'video',publicationStatus:'published',embeddable:true};
   const fragments=[];
   for(const mode of ['api','snapshot'])for(const stale of [true,false]){
     const data={mode,stale,checkedAt:date,items:[{...latest,title:'Digest '+title}],events:[]};

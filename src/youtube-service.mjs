@@ -1,4 +1,4 @@
-import {liveEnjoymentTitle} from '../public/assets/youtube-rules.js';
+import {liveEnjoymentTitle,isPublishedFanVideo} from '../public/assets/youtube-rules.js';
 // Runs in Cloudflare Pages and in the local preview. No credentials are built into this file.
 export const CHANNEL_TTL = 30 * 60 * 1000;
 export const SCHEDULE_TTL = 4 * 60 * 60 * 1000;
@@ -6,6 +6,7 @@ export const OFFICIAL_VIDEO_TTL = 4 * 60 * 60 * 1000;
 const RETRY_TTL = 5 * 60 * 1000;
 const VIDEO_ID = /^[\w-]{11}$/;
 const CHANNEL_ID = /^UC[\w-]{22}$/;
+const CHANNEL_PUBLICATION_POLICY = 'published-v1';
 
 export function decodeXml(text = '') {
   return text.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, entity) => {
@@ -34,9 +35,12 @@ export function parseFeed(xml, channelId, now = Date.now()) {
   }).filter(v => VIDEO_ID.test(v.id) && v.channelId === channelId && v.title && Number.isFinite(Date.parse(v.publishedAt)) && Date.parse(v.publishedAt) <= now);
   return entries.sort((a,b) => Date.parse(b.publishedAt)-Date.parse(a.publishedAt)).map(({channelId,...v})=>v);
 }
-export function sortChannels(channels, items = []) {
+export function sortChannels(channels, items = [], now = Date.now()) {
   const index = new Map(items.map(item=>[item.channelId,item]));
-  return channels.map((channel,order)=>({...channel,latest:index.get(channel.channelId)?.latest || null,feedStatus:index.get(channel.channelId)?.status || 'unavailable',checkedAt:index.get(channel.channelId)?.checkedAt || null,order}))
+  return channels.map((channel,order)=>{
+    const item=index.get(channel.channelId),latest=isPublishedFanVideo(item?.latest,now,channel.channelId)?item.latest:null;
+    return {...channel,latest,feedStatus:item?.latest && !latest?'unavailable':item?.status || 'unavailable',checkedAt:item?.checkedAt || null,order};
+  })
     .sort((a,b)=>(Date.parse(b.latest?.publishedAt)||0)-(Date.parse(a.latest?.publishedAt)||0)||a.order-b.order);
 }
 export function visibleEvents(events = [], now = Date.now(), checkedAt = '') {
@@ -51,31 +55,74 @@ async function getText(url, fetcher) {
   if (text.length > 2_000_000) throw new Error('UPSTREAM_TOO_LARGE');
   return text;
 }
-export async function fetchChannelUpdates(channels, previous = {}, fetcher = fetch, now = Date.now()) {
+function channelFallback(channels, previous, now, mode='unavailable') {
+  const old=new Map((previous?.items || []).map(item=>[item.channelId,item]));
+  return {checkedAt:previous?.checkedAt || new Date(now).toISOString(),publicationPolicy:CHANNEL_PUBLICATION_POLICY,mode,stale:true,
+    items:channels.map(({channelId})=>{
+      const last=old.get(channelId);
+      return {channelId,latest:isPublishedFanVideo(last?.latest,now,channelId)?last.latest:null,invalidatedVideoIds:last?.invalidatedVideoIds || [],checkedAt:last?.checkedAt || null,status:'unavailable'};
+    })};
+}
+export async function fetchChannelUpdates(channels, previous = {}, fetcher = fetch, now = Date.now(), apiKey = globalThis.process?.env?.YOUTUBE_API_KEY) {
+  if (!apiKey) return channelFallback(channels,previous,now,'snapshot');
   const old = new Map((previous.items || []).map(item=>[item.channelId,item]));
   const checkedAt = new Date(now).toISOString();
-  const items = [];
+  const feeds = [];
   // Keep below Cloudflare's simultaneous outgoing-connection limit.
   for (let offset=0; offset<channels.length; offset+=4) {
-    items.push(...await Promise.all(channels.slice(offset,offset+4).map(async channel => {
+    feeds.push(...await Promise.all(channels.slice(offset,offset+4).map(async channel => {
       if (!CHANNEL_ID.test(channel.channelId)) throw new Error('INVALID_CHANNEL');
       try {
         const xml = await getText(`https://www.youtube.com/feeds/videos.xml?channel_id=${channel.channelId}`,fetcher);
         const entries = parseFeed(xml,channel.channelId,now);
-        // YouTube's alternate URL identifies Shorts; duration and title are not used.
-        const latest = entries.find(v=>v.format==='video') || null;
-        if (!latest && entries.length) {
-          const previous=old.get(channel.channelId);
-          return {channelId:channel.channelId,latest:previous?.latest?.format==='video'?previous.latest:null,checkedAt:previous?.checkedAt || checkedAt,status:'limited'};
-        }
-        return {channelId:channel.channelId,latest,checkedAt,status:latest?'ok':'empty'};
-      } catch {
-        const previous=old.get(channel.channelId);
-        return {channelId:channel.channelId,latest:previous?.latest?.format==='video'?previous.latest:null,checkedAt:previous?.checkedAt || null,status:'unavailable'};
-      }
+        return {channel,entries,status:'ok'};
+      } catch { return {channel,entries:[],status:'unavailable'}; }
     })));
   }
-  return {checkedAt,items,stale:items.some(item=>['unavailable','limited'].includes(item.status))};
+  const candidates=new Set();
+  for (const {channel,entries,status} of feeds) {
+    entries.filter(v=>v.format==='video').forEach(v=>candidates.add(v.id));
+    const last=old.get(channel.channelId)?.latest;
+    // Include legacy cached videos for verification, never for blind fallback.
+    if ((entries.length || status!=='ok') && last?.format==='video' && VIDEO_ID.test(last.id)
+      && !entries.some(v=>v.id===last.id && v.format!=='video')) candidates.add(last.id);
+  }
+  const verified=new Map(),checked=new Set(),failed=new Set(),ids=[...candidates];
+  for (let offset=0;offset<ids.length;offset+=50) {
+    const batch=new Set(ids.slice(offset,offset+50));
+    try {
+      const details=await youtubeApi('videos',{part:'snippet,status,liveStreamingDetails',id:[...batch].join(',')},apiKey,fetcher);
+      for (const item of details.items) {
+        const s=item.snippet || {},live=item.liveStreamingDetails;
+        if (!batch.has(item.id) || item.status?.privacyStatus!=='public' || item.status?.uploadStatus!=='processed' || s.liveBroadcastContent!=='none') continue;
+        if (live && (!Number.isFinite(Date.parse(live.actualEndTime)) || Date.parse(live.actualEndTime)>now)) continue;
+        const video={id:item.id,channelId:s.channelId,title:s.title,publishedAt:s.publishedAt,format:'video',publicationStatus:'published'};
+        if (isPublishedFanVideo(video,now)) verified.set(item.id,video);
+      }
+      batch.forEach(id=>checked.add(id));
+    } catch { batch.forEach(id=>failed.add(id)); }
+  }
+  const items=feeds.map(({channel,entries,status})=>{
+    const channelId=channel.channelId,last=old.get(channelId),lastId=last?.latest?.id;
+    const changedFormat=entries.some(v=>v.id===lastId && v.format!=='video');
+    const verifiedLast=verified.get(lastId);
+    const invalidated=Boolean(lastId && (changedFormat || (checked.has(lastId) && verifiedLast?.channelId!==channelId)));
+    const invalidatedVideoIds=[...new Set([...(last?.invalidatedVideoIds || []),...(invalidated?[lastId]:[])])]
+      .filter(id=>VIDEO_ID.test(id) && verified.get(id)?.channelId!==channelId);
+    const normal=entries.filter(v=>v.format==='video');
+    const rows=normal.map(v=>verified.get(v.id)).filter(v=>v?.channelId===channelId);
+    const limited=entries.length>0 || status==='unavailable';
+    let fallback=null;
+    if (limited && !invalidated) {
+      if (verifiedLast?.channelId===channelId) fallback=verifiedLast;
+      else if (!checked.has(lastId) && isPublishedFanVideo(last?.latest,now,channelId)) fallback=last.latest;
+    }
+    const unavailable=status==='unavailable' || normal.some(v=>failed.has(v.id)) || failed.has(lastId);
+    const latest=[...rows,...(fallback?[fallback]:[])].sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)||a.id.localeCompare(b.id))[0] || null;
+    return {channelId,latest,invalidatedVideoIds,checkedAt:rows.length || !limited?checkedAt:last?.checkedAt || null,
+      status:unavailable?'unavailable':rows.length?'ok':limited?'limited':'empty'};
+  });
+  return {checkedAt,items,publicationPolicy:CHANNEL_PUBLICATION_POLICY,mode:'api',stale:items.some(item=>['unavailable','limited'].includes(item.status))};
 }
 async function youtubeApi(resource, params, apiKey, fetcher) {
   if (!apiKey) throw new Error('NOT_CONFIGURED');
@@ -243,18 +290,20 @@ export function createHandler(config, dependencies = {}) {
       const cached=await read(key,env,kind);
       const previous=cached?.data || config.snapshot[kind] || {items:[],checkedAt:null};
       const ttl=kind==='channels'?CHANNEL_TTL:kind==='schedule'?SCHEDULE_TTL:OFFICIAL_VIDEO_TTL;
-      if (cached && now()<cached.retryAt) return cached.data;
+      // Refresh older RSS-only caches immediately when this verification policy ships.
+      if (cached && now()<cached.retryAt && (kind!=='channels' || cached.data.publicationPolicy===CHANNEL_PUBLICATION_POLICY)) return cached.data;
       let data;
       let retry=ttl;
-      if (kind!=='channels' && (!env.YOUTUBE_API_KEY || !env.YOUTUBE_CACHE)) {
+      if (!env.YOUTUBE_API_KEY || !env.YOUTUBE_CACHE) {
         // Global cache is required for the quota-limited API; never call once per visitor/edge.
+        if (kind==='channels') return channelFallback(config.channels,previous,now(),'snapshot');
         return {...previous,...(kind==='schedule'?{events:visibleEvents(previous.events,now(),previous.checkedAt)}:{}),mode:'snapshot',stale:true};
       }
       try {
-        data=kind==='channels' ? await fetchChannelUpdates(config.channels,previous,fetcher,now()) : kind==='officialVideos' ? await fetchOfficialVideos(config.official,env.YOUTUBE_API_KEY,fetcher,now()) : kind==='officialLatest' ? await fetchOfficialLatest(config.official,previous,env.YOUTUBE_API_KEY,fetcher,now()) : await fetchSchedule(config.official,env.YOUTUBE_API_KEY,fetcher,now());
+        data=kind==='channels' ? await fetchChannelUpdates(config.channels,previous,fetcher,now(),env.YOUTUBE_API_KEY) : kind==='officialVideos' ? await fetchOfficialVideos(config.official,env.YOUTUBE_API_KEY,fetcher,now()) : kind==='officialLatest' ? await fetchOfficialLatest(config.official,previous,env.YOUTUBE_API_KEY,fetcher,now()) : await fetchSchedule(config.official,env.YOUTUBE_API_KEY,fetcher,now());
         if (data.stale) retry=RETRY_TTL;
       } catch {
-        data={...previous,stale:true,mode:'unavailable'};
+        data=kind==='channels'?channelFallback(config.channels,previous,now()):{...previous,stale:true,mode:'unavailable'};
         retry=RETRY_TTL;
       }
       // Limit discovery requests even when the upstream rejects the key/quota.
@@ -277,6 +326,7 @@ export function createHandler(config, dependencies = {}) {
       } catch {
         // Unexpected failures must not roll fan videos back to the build-time snapshot.
         const previous=kind==='channels'?memory.get(`youtube-v4:${config.revision}:${kind}`)?.data:null;
+        if (kind==='channels') return json(channelFallback(config.channels,previous || config.snapshot.channels,now()));
         return json({... (previous || config.snapshot[kind]),stale:true,mode:'unavailable'});
       }
     }

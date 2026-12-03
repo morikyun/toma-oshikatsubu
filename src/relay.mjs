@@ -1,6 +1,6 @@
 import {eventIsCurrent} from '../public/assets/event-dates.js';
 
-export const RELAY_START = '2026-11-28';
+export const RELAY_START = '2026-12-04';
 export const RELAY_DAY = '2026-12-22';
 export const RELAY_PATH = '/schedule/toma-relay/';
 export const RELAY_GROUP = 'https://www.facebook.com/groups/535284548917832';
@@ -15,7 +15,7 @@ export function relayEntrance(now=Date.now()) {
   if (!eventIsCurrent(RELAY_DAY,now)) return '';
   return `<section class="container relay-entrance" id="fan-projects" data-event-date="${RELAY_DAY}" aria-labelledby="relay-entrance-title">
     <div><p class="relay-kicker">TOMA推し活部・ファン主催企画</p><p class="relay-entrance-name">TOMA楽しみリレー</p><h2 id="relay-entrance-title">12/22、あなたは<br>何が楽しみ？</h2><p>会場へ行く人も、おうちで観る人も、気になっている人も。<br>あなたの「楽しみ」を、ひとことからつなぎませんか。</p><a href="${RELAY_PATH}" class="button relay-button">特設ページ・投稿例を見る</a></div>
-    <div class="relay-entrance-note"><span class="relay-note-mark" aria-hidden="true">“</span><p>最初の一音が楽しみ！</p><span class="relay-note-divider" aria-hidden="true">✦</span><p>つないでくれて、<br>ありがとう。</p><small><time datetime="${RELAY_START}">2026.11.28</time> START<br>WHITEBURN 5 · 12.22</small></div>
+    <div class="relay-entrance-note"><span class="relay-note-mark" aria-hidden="true">“</span><p>最初の一音が楽しみ！</p><span class="relay-note-divider" aria-hidden="true">✦</span><p>つないでくれて、<br>ありがとう。</p><small><time datetime="${RELAY_START}">2026.12.04</time> START<br>WHITEBURN 5 · 12.22</small></div>
   </section>`;
 }
 
@@ -26,7 +26,7 @@ export function relayPage(now=Date.now()) {
     <div class="relay-hero-copy"><p class="relay-kicker">TOMA推し活部・ファン主催企画</p><p class="relay-name">TOMA楽しみリレー</p><h1 id="relay-title">12/22、<br>あなたは<br><em>何が楽しみ？</em></h1><p class="relay-lead">そのひとことが、<br>誰かの「私も！」につながっていく。</p><p>会場で聴く人も、おうちから観る人も。<br>とおまさんのライブが、ちょっと気になっている人も。<br>あなたの「楽しみ」を、いつもの場所から。</p><div class="relay-actions"><a class="button relay-button" href="#examples">投稿のヒントを見つける</a><a class="relay-text-link" href="#how-to">参加のしかた</a></div></div>
     <div class="relay-hero-art" aria-label="楽しみとありがとうがつながる投稿の見本"><p class="relay-art-label">こんなふうに、つながっていく。</p><div class="relay-paper relay-paper-one"><span>投稿の見本</span><p>歌を生で聴けるのが<br><strong>楽しみ！</strong></p><small translate="no">#TOMA楽しみリレー</small></div><div class="relay-thread" aria-hidden="true"></div><div class="relay-paper relay-paper-two"><span>返信の見本</span><p>つないでくれて<br><strong>ありがとう！</strong></p><small>私も、その瞬間が楽しみ。</small></div><div class="relay-spark" aria-hidden="true">✳</div><p class="relay-art-footer">あなたの言葉で、次の人へ。</p></div>
   </section>
-  <div class="relay-dateband"><div class="container"><p><b>2026.11.28 SAT</b><span>スタート</span><i aria-hidden="true">—</i><b>12.22 TUE</b><span>開演前まで</span></p><p>WHITEBURN 5 · 神田明神ホールへ、楽しみをつなごう。</p></div></div>
+  <div class="relay-dateband"><div class="container"><p><b>2026.12.04 FRI</b><span>スタート</span><i aria-hidden="true">—</i><b>12.22 TUE</b><span>開演前まで</span></p><p>WHITEBURN 5 · 神田明神ホールへ、楽しみをつなごう。</p></div></div>
   <section class="container relay-section relay-intro"><p class="relay-kicker">会う前から、もう楽しい。</p><h2>「好き」をひとこと。<br>それだけで、バトンになる。</h2><p>12月22日、總水とおまさんのライブ「WHITEBURN 5」。<br>みんなの楽しみな気持ちを持ち寄って、当日を一緒に迎える企画です。</p><p>好きな一曲。初めて会場に入る瞬間。配信をつなぐ時間。<br>うまく書こうとしなくて大丈夫。見かけたときが、あなたのスタートです。</p><p class="relay-closed" data-relay-closed ${eventIsCurrent(RELAY_DAY,now)?'hidden':''}>このリレーの募集期間は終了しました。つないでくれた皆さん、ありがとう！ 投稿例と思い出のページとして残しています。</p></section>
   <section class="container relay-section" id="how-to"><div class="relay-heading"><p class="relay-kicker">HOW TO JOIN</p><h2>バトンは、誰でも受け取れます。</h2><p>指名や、次の人へのお願いは必要ありません。自分のペースでどうぞ。</p></div><ol class="relay-steps">
     <li><span class="relay-step-icon" aria-hidden="true">♡</span><h3>楽しみを、ひとつ。</h3><p>「12/22、私はこれが楽しみ」を考えてみよう。ひとことでも、じっくり書いても。</p></li>
