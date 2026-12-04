@@ -5,7 +5,7 @@ export const RELAY_DAY = '2026-12-22';
 export const RELAY_PATH = '/schedule/toma-relay/';
 export const RELAY_GROUP = 'https://www.facebook.com/groups/535284548917832';
 const official = 'https://ameblo.jp/tomastaff/entry-12982479438.html';
-const tags = '<p class="relay-tags" translate="no">#TOMA楽しみリレー #WHITEBURN5</p>';
+const tags = '<p class="relay-tags" translate="no">#TOMA楽しみリレー #WHITEBURN5 #總水とおま</p>';
 const external = (href,label,cls='button') => `<a class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${label}<span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
 const copy = id => `<button type="button" class="relay-copy" data-relay-copy="${id}" hidden>この文をコピー</button>`;
 const post = (id,paragraphs) => `<div class="relay-post-text" id="${id}">${paragraphs.map(p=>`<p>${p}</p>`).join('')}${tags}</div>`;
@@ -24,7 +24,7 @@ export function relayPage(now=Date.now()) {
   <nav class="container relay-breadcrumb" aria-label="パンくず"><a href="/schedule/">これからの予定</a><span aria-hidden="true">/</span><span>TOMA楽しみリレー</span></nav>
   <section class="container relay-hero" aria-labelledby="relay-title">
     <div class="relay-hero-copy"><p class="relay-kicker">TOMA推し活部・ファン主催企画</p><p class="relay-name">TOMA楽しみリレー</p><h1 id="relay-title">12/22、<br>あなたは<br><em>何が楽しみ？</em></h1><p class="relay-lead">そのひとことが、<br>誰かの「私も！」につながっていく。</p><p>会場で聴く人も、おうちから観る人も。<br>とおまさんのライブが、ちょっと気になっている人も。<br>あなたの「楽しみ」を、いつもの場所から。</p><div class="relay-actions"><a class="button relay-button" href="#examples">投稿のヒントを見つける</a><a class="relay-text-link" href="#how-to">参加のしかた</a></div></div>
-    <div class="relay-hero-art" aria-label="楽しみとありがとうがつながる投稿の見本"><p class="relay-art-label">こんなふうに、つながっていく。</p><div class="relay-paper relay-paper-one"><span>投稿の見本</span><p>歌を生で聴けるのが<br><strong>楽しみ！</strong></p><small translate="no">#TOMA楽しみリレー</small></div><div class="relay-thread" aria-hidden="true"></div><div class="relay-paper relay-paper-two"><span>返信の見本</span><p>つないでくれて<br><strong>ありがとう！</strong></p><small>私も、その瞬間が楽しみ。</small></div><div class="relay-spark" aria-hidden="true">✳</div><p class="relay-art-footer">あなたの言葉で、次の人へ。</p></div>
+    <div class="relay-hero-art" aria-label="楽しみとありがとうがつながる投稿の見本"><p class="relay-art-label">こんなふうに、つながっていく。</p><div class="relay-paper relay-paper-one"><span>投稿の見本</span><p>歌を生で聴けるのが<br><strong>楽しみ！</strong></p><small translate="no">#TOMA楽しみリレー #總水とおま</small></div><div class="relay-thread" aria-hidden="true"></div><div class="relay-paper relay-paper-two"><span>返信の見本</span><p>つないでくれて<br><strong>ありがとう！</strong></p><small>私も、その瞬間が楽しみ。</small></div><div class="relay-spark" aria-hidden="true">✳</div><p class="relay-art-footer">あなたの言葉で、次の人へ。</p></div>
   </section>
   <div class="relay-dateband"><div class="container"><p><b>2026.12.04 FRI</b><span>スタート</span><i aria-hidden="true">—</i><b>12.22 TUE</b><span>開演前まで</span></p><p>WHITEBURN 5 · 神田明神ホールへ、楽しみをつなごう。</p></div></div>
   <section class="container relay-section relay-intro"><p class="relay-kicker">会う前から、もう楽しい。</p><h2>「好き」をひとこと。<br>それだけで、バトンになる。</h2><p>12月22日、總水とおまさんのライブ「WHITEBURN 5」。<br>みんなの楽しみな気持ちを持ち寄って、当日を一緒に迎える企画です。</p><p>好きな一曲。初めて会場に入る瞬間。配信をつなぐ時間。<br>うまく書こうとしなくて大丈夫。見かけたときが、あなたのスタートです。</p><p class="relay-closed" data-relay-closed ${eventIsCurrent(RELAY_DAY,now)?'hidden':''}>このリレーの募集期間は終了しました。つないでくれた皆さん、ありがとう！ 投稿例と思い出のページとして残しています。</p></section>
