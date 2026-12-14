@@ -1232,7 +1232,8 @@
     "text_a48069da1bd1": "How Google uses information",
     "text_64329000d5fa": "Google Analytics opt-out browser add-on",
     "text_da8af2e8f5cb": "This site uses cookies for the Google Analytics measurement described above. We do not run our own advertising. The browser preference for displaying YouTube content has been retired. Any old saved preference is no longer used to control the display.",
-    "text_7a0d96102fdf": "Effective: 2026/11/18 / Last updated: 2026/12/14"
+    "text_7a0d96102fdf": "Effective: 2026/11/18 / Last updated: 2026/12/14",
+    "text_f042962ae554": "We also aggregate link clicks, link categories, their placement on the page, and the site’s display language. For fan introduction links, we send the name of the public channel being featured. This is not the visitor’s name or account name. We measure clicks to membership forms and ticket sales pages, but do not verify whether an application or purchase is completed on an external site."
   },
   "runtime": {
     "external": " (external site, opens in a new tab)",

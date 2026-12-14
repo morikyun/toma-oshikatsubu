@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {analyticsSettings} from '../src/analytics-service.mjs';
 import {setupAnalytics,analyticsPageUrl} from '../public/assets/analytics.js';
+import {analyticsAnchor} from './support/analytics-dom.mjs';
 
 const origin='https://toma-oshikatsubu.pages.dev';
 const id='G-L9WT1MEXKG';
@@ -36,7 +37,7 @@ test('analytics uses trusted edge country metadata and never caches visitor-spec
 
 function browser({url=origin+'/privacy/',disabled=false,storageFails=false,privacySignal,language='ja',enabled=true,fetcher}={}){
   const values=new Map(disabled?[[preferenceKey,'true']]:[]);
-  const scripts=[],requests=[],cookies=[],listeners={};
+  const scripts=[],requests=[],cookies=[],listeners={},documentListeners={};
   const buttons=['off','on'].map(choice=>({dataset:{analyticsChoice:choice},addEventListener(type,fn){this[type]=fn;}}));
   const states=['default','off','unavailable','error'].map(state=>({dataset:{analyticsState:state},hidden:true}));
   const controls={hidden:true,querySelectorAll:s=>s==='[data-analytics-state]'?states:buttons};
@@ -51,11 +52,13 @@ function browser({url=origin+'/privacy/',disabled=false,storageFails=false,priva
   const doc={
     title:'プライバシーポリシー',referrer:'https://example.org/path/?email=private#secret',
     body:{dataset:{page:'privacy'}},
-    querySelector:s=>s==='script[data-analytics-id]'?{dataset:{analyticsId:id,analyticsOrigin:origin}}:controls,
+    documentElement:{lang:new URL(url).pathname.split('/')[1]==='en'?'en':'ja'},
+    addEventListener:(type,fn)=>{documentListeners[type]=fn;},
+    querySelector:s=>s==='script[data-analytics-id]'?{dataset:{analyticsId:id,analyticsOrigin:origin,analyticsLinks:JSON.stringify({membership:'https://ws.formzu.net/sfgen/S488493374/'})}}:controls,
     createElement:()=>({}),head:{appendChild:s=>scripts.push(s)},
     set cookie(value){cookies.push(value);},
   };
-  return {win,doc,values,scripts,requests,cookies,listeners,buttons,states,controls};
+  return {win,doc,values,scripts,requests,cookies,listeners,documentListeners,buttons,states,controls};
 }
 
 test('production loads the supplied GA4 destination once, with advertising disabled and URL details removed',async()=>{
@@ -78,6 +81,7 @@ test('production loads the supplied GA4 destination once, with advertising disab
   assert.equal(options.cookie_update,false);
   assert.equal(options.page_location,origin+'/privacy/');
   assert.equal(options.page_referrer,'https://example.org/path/');
+  assert.equal(options.site_language,'ja');
   assert.ok(!JSON.stringify(calls).includes('private'));
 });
 
@@ -93,6 +97,7 @@ test('preview, localhost, language redirects, stored opt-outs and browser signal
     assert.equal(b.requests.length,0,JSON.stringify(options));
     assert.equal(b.scripts.length,0,JSON.stringify(options));
     assert.equal(b.win.dataLayer,undefined);
+    assert.equal(b.documentListeners.click,undefined);
   }
   const b=browser({url:origin+'/en/privacy/',language:'en'});
   await setupAnalytics(b.win,b.doc);
@@ -111,6 +116,7 @@ test('excluded regions, failed settings and non-boolean responses never load Goo
     await setupAnalytics(b.win,b.doc);
     assert.equal(b.scripts.length,0);
     assert.equal(b.win.dataLayer,undefined);
+    assert.equal(b.documentListeners.click,undefined);
     assert.equal(b.states.find(s=>s.dataset.analyticsState==='unavailable').hidden,false);
   }
 });
@@ -136,14 +142,35 @@ test('opting out stops an already loaded tag, including changes in another tab a
   for(const mode of ['button','storage','write-failure','cookies-blocked']){
     const b=browser();
     await setupAnalytics(b.win,b.doc);
+    const click={type:'click',button:0,isTrusted:true,target:analyticsAnchor('<a href="https://ws.formzu.net/sfgen/S488493374/">入部</a>')};
+    b.documentListeners.click(click);
+    assert.deepEqual(Array.from(b.win.dataLayer.at(-1)),['event','membership_form_click',{
+      link_category:'membership_form',link_position:'content',site_language:'ja',send_to:id,
+    }]);
+    const before=b.win.dataLayer.length;
     if(mode==='write-failure')b.win.localStorage.setItem=()=>{throw Error('full');};
     if(mode==='cookies-blocked')Object.defineProperty(b.doc,'cookie',{set(){throw Error('cookies blocked');}});
     if(mode==='storage'){
       b.values.set(preferenceKey,'true');b.listeners.storage({key:preferenceKey});
     }else b.buttons[0].click();
     assert.equal(b.win['ga-disable-'+id],true,mode);
+    b.documentListeners.click(click);
+    assert.equal(b.win.dataLayer.length,before,'opting out stops custom events as well');
     if(mode==='write-failure')assert.equal(b.states.find(s=>s.dataset.analyticsState==='error').hidden,false);
     else assert.equal(b.values.get(preferenceKey),'true');
+  }
+});
+
+test('event language follows the displayed page, including explicit choices different from the browser',async()=>{
+  for(const language of ['ja','en','zh-Hans','zh-Hant']) {
+    const path=language==='ja'?'/privacy/?lang=ja':`/${language.toLowerCase()}/privacy/`;
+    const b=browser({url:origin+path,language:'en'});
+    b.doc.documentElement.lang=language;
+    await setupAnalytics(b.win,b.doc);
+    const config=b.win.dataLayer.map(args=>Array.from(args)).find(call=>call[0]==='config');
+    assert.equal(config[2].site_language,language);
+    b.documentListeners.click({type:'click',button:0,isTrusted:true,target:analyticsAnchor('<a href="/club/">案内</a>')});
+    assert.equal(b.win.dataLayer.at(-1)[2].site_language,language);
   }
 });
 
