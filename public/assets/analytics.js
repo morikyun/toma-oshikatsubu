@@ -1,4 +1,5 @@
 import {createLanguagePreference} from './language-preference.js?v=i18n-zh-20261125';
+import {analyticsLanguage,trackAnalyticsLinks} from './analytics-events.js?v=events-20261214';
 
 const preferenceKey = 'toma-analytics-disabled';
 
@@ -86,6 +87,7 @@ export async function setupAnalytics(win, doc, fetcher = win.fetch.bind(win)) {
     analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',
   });
   win.gtag('js',new Date());
+  const language=analyticsLanguage(doc.documentElement?.lang || navigation.language);
   win.gtag('config',id,{
     allow_google_signals:false,
     allow_ad_personalization_signals:false,
@@ -95,6 +97,14 @@ export async function setupAnalytics(win, doc, fetcher = win.fetch.bind(win)) {
     page_location:analyticsPageUrl(win.location.href),
     page_referrer:analyticsPageUrl(doc.referrer),
     page_title:doc.title,
+    site_language:language,
+  });
+  let links={};
+  try { links=JSON.parse(tag.dataset.analyticsLinks || '{}'); } catch {}
+  trackAnalyticsLinks(doc,{
+    href:win.location.href,language,links,
+    canTrack:()=>!disabled && win[disableKey] !== true,
+    send:(name,parameters)=>win.gtag('event',name,{...parameters,send_to:id}),
   });
   const script = doc.createElement('script');
   script.async = true;
