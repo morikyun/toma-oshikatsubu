@@ -86,6 +86,7 @@
 
 /* Privacy information uses the site's readable content layout. */
 .privacy-copy a{text-decoration:underline;text-underline-offset:3px}
+.analytics-actions{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.analytics-actions .button{font:inherit;font-size:13px}.analytics-actions .button:disabled{opacity:.5;cursor:default}.privacy-copy #analytics{scroll-margin-top:110px}
 .privacy-layout{display:grid;grid-template-columns:190px minmax(0,760px);gap:55px;justify-content:center;padding-bottom:85px}.privacy-nav{display:flex;flex-direction:column;align-items:flex-start;gap:13px;font-size:12px;align-self:start;position:sticky;top:120px}.privacy-nav a:hover{text-decoration:underline;text-underline-offset:4px}.privacy-copy{min-width:0}.privacy-copy>section{scroll-margin-top:16px}.privacy-copy section:first-of-type h2{margin-top:28px}.privacy-copy h3{font-size:16px;margin-top:25px;margin-bottom:10px}.footer-links a{overflow-wrap:anywhere}
 @media(max-width:900px){.privacy-layout{grid-template-columns:1fr;gap:30px}.privacy-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:10px 20px;border-bottom:1px solid var(--line);padding-bottom:24px}}
 @media(max-width:520px){.privacy-layout{padding-bottom:50px}.privacy-copy h2{font-size:21px}.privacy-nav{font-size:11px}}

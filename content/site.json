@@ -3,6 +3,9 @@
   "description": "總水とおまさんの音楽、ライブの楽しみ方、ことばの案内帳、ファンのYouTube、推し活部への入部方法。初めての方のための、非公式ファンコミュニティの案内サイトです。",
   "updated": "2026-11-25",
   "baseUrl": "https://toma-oshikatsubu.pages.dev",
+  "analytics": {
+    "measurementId": "G-L9WT1MEXKG"
+  },
   "membership": {
     "url": "https://ws.formzu.net/sfgen/S488493374/",
     "condition": "總水とおまさんのライブに参加したことがある方",
