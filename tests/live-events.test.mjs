@@ -9,6 +9,20 @@ import {liveEventRows,liveEventStatus} from '../public/assets/live-event-views.j
 
 const data=JSON.parse(await fs.readFile(new URL('../content/live-events.json',import.meta.url),'utf8'));
 
+test('only the December 22 WHITEBURN concert links to the relay, including refreshed titles and IDs',()=>{
+  const now=Date.parse('2026-12-15T00:00:00+09:00');
+  const concert=data.items.find(event=>event.date==='2026-12-22');
+  for(const [index,title] of ['TOMA LIVE 2026 WHITEBURN 5','TOMA LIVE 2026「WHITEBURN」','WHITE BURN 5','ＷＨＩＴＥＢＵＲＮ ５'].entries()){
+    const html=liveEventRows({items:[{...concert,id:'official-refresh-'+index,title}]},now);
+    assert.match(html,/href="\/schedule\/toma-relay\/"/);
+    assert.match(html,/href="https:\/\/source-toma.earth\/event\/"/);
+  }
+  for(const event of [{...concert,date:'2027-02-02'},{...concert,title:'TOMA ACOUSTIC LIVE 2026'}]){
+    assert.ok(!liveEventRows({items:[event]},now).includes('href="/schedule/toma-relay/"'));
+  }
+  assert.ok(!liveEventRows({items:[concert]},Date.parse('2026-12-23T00:00:00+09:00')).includes('href="/schedule/toma-relay/"'));
+});
+
 test('events expire at the next midnight in Japan, including month/year/leap-day boundaries',()=>{
   for (const [day,expiry] of [['2026-11-21','2026-11-21T15:00:00Z'],['2026-12-22','2026-12-22T15:00:00Z'],['2026-12-31','2026-12-31T15:00:00Z'],['2028-02-29','2028-02-29T15:00:00Z']]) {
     const end=Date.parse(expiry);

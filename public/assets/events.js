@@ -1,6 +1,6 @@
 import {translate,localizeFragment,localPath} from './i18n.js?v=i18n-zh-20261125';
 import {eventExpiry,eventIsCurrent} from './event-dates.js';
-import {liveEventRows,liveEventStatus} from './live-event-views.js';
+import {liveEventRows,liveEventStatus} from './live-event-views.js?v=relay-link-20261215';
 
 let timer,lastRefresh=-Infinity,refreshing=false;
 
