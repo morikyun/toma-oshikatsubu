@@ -4,7 +4,42 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {parse} from 'parse5';
 import {relayPage,relayEntrance,RELAY_PATH,RELAY_START,RELAY_GROUP} from '../src/relay.mjs';
-import {eventIsCurrent} from '../public/assets/event-dates.js';
+import {relayTalks} from '../src/relay-talks.mjs';
+import {eventExpiry,eventIsCurrent} from '../public/assets/event-dates.js';
+
+test('fan video pickup shares all four talks and expires at midnight in Japan; relay talks stay available',()=>{
+ const during=Date.parse('2026-12-22T23:59:59.999+09:00'),after=during+1;
+ const pickup=relayTalks({pickup:true,now:during});
+ const videoIds=html=>[...html.matchAll(/youtube-nocookie\.com\/embed\/([^?]+)/g)].map(match=>match[1]);
+ assert.deepEqual(videoIds(pickup),['sHjHsOp_QOs','sdBXp4BSVK4','SYbjVdHorok','ShJJuqV7ZM8']);
+ assert.deepEqual(videoIds(pickup),videoIds(relayTalks()));
+ assert.match(pickup,/data-event-date="2026-12-22" hidden/);
+ assert.match(pickup,/href="\/schedule\/toma-relay\/"/);
+ assert.ok(!pickup.includes('href="#how-to"'));
+ assert.equal(relayTalks({pickup:true,now:after}),'');
+ assert.equal(videoIds(relayTalks({now:after})).length,4);
+});
+
+test('a cached fan pickup expires without a rebuild, including an open or restored tab, without fetching live events',async()=>{
+ const source=(await readFile(new URL('../public/assets/events.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
+ const end=Date.parse('2026-12-23T00:00:00+09:00');
+ for(const trigger of ['timer','pageshow','visibilitychange','expired-load']){
+  let now=trigger==='expired-load'?end:end-1000,scheduled;
+  const pickup={dataset:{eventDate:'2026-12-22'},hidden:true,hasAttribute:()=>false};
+  const handlers={};
+  const document={hidden:false,querySelectorAll:selector=>selector==='[data-event-date]'?[pickup]:[],addEventListener:(event,fn)=>{handlers[event]=fn;}};
+  vm.runInNewContext(source,{document,window:{addEventListener:(event,fn)=>{handlers[event]=fn;}},Date:{now:()=>now},eventExpiry,eventIsCurrent,
+   setInterval:()=>1,clearTimeout:()=>{},setTimeout:(fn,delay)=>{scheduled={fn,delay};return 1;},
+   fetch:()=>{assert.fail('The pickup must not request the live-events API');}
+  });
+  if(trigger!=='expired-load'){
+   assert.equal(pickup.hidden,false);assert.equal(scheduled.delay,1000);
+   now=end;
+   if(trigger==='timer')scheduled.fn();else handlers[trigger]();
+  }
+  assert.equal(pickup.hidden,true,trigger);
+ }
+});
 
 test('relay examples are labeled, copy targets are unique, and the confirmed group is linked',()=>{
  const html=relayPage(Date.parse('2026-12-04T00:00:00+09:00'));

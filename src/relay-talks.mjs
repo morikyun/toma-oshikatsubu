@@ -1,3 +1,5 @@
+import {eventIsCurrent} from '../public/assets/event-dates.js';
+
 const talks = [
   {
     id: 'sHjHsOp_QOs',
@@ -43,11 +45,12 @@ const talks = [
 
 const esc = value => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-export function relayTalks() {
-  return `<section class="container relay-section relay-talks" id="relay-talks" aria-labelledby="relay-talks-title">
+export function relayTalks({pickup=false,now=Date.now()}={}) {
+  if(pickup&&!eventIsCurrent('2026-12-22',now))return '';
+  return `<section class="container relay-section relay-talks${pickup?' relay-pickup':''}" id="relay-talks"${pickup?' data-event-date="2026-12-22" hidden':''} aria-labelledby="relay-talks-title">
     <div class="relay-heading">
-      <p class="relay-kicker">音の次は、とおまさんの言葉から。</p>
-      <h2 id="relay-talks-title">話を聞くと、<br>ライブがもっと楽しみに。</h2>
+      <p class="relay-kicker">${pickup?'PICK UP · 12/22のライブに向けて':'音の次は、とおまさんの言葉から。'}</p>
+      <h2 id="relay-talks-title">${pickup?'總水とおまさん出演の、4つの対談。':'話を聞くと、<br>ライブがもっと楽しみに。'}</h2>
       <p>ファンのYouTubeに、とおまさんがゲスト出演。<br>ライブの背景や舞台裏を知ると、当日に出会う音や景色も、少し違って感じられるかもしれません。</p>
       <p class="relay-talk-choice">気になる1本から、どうぞ。順にたどるなら、ライブの流れから舞台裏、物語、新曲へ。</p>
       <div class="relay-talk-share"><a class="relay-text-link" href="#relay-talks">この動画紹介へのリンク</a><button type="button" class="relay-copy" data-relay-share hidden>URLをコピー</button><span class="relay-talk-share-status" data-relay-share-status role="status" aria-live="polite"></span></div>
@@ -60,6 +63,6 @@ export function relayTalks() {
         <div class="relay-talk-body"><p>${esc(talk.description)}</p><div class="relay-talk-footer"><a class="relay-text-link" href="https://www.youtube.com/watch?v=${talk.id}" target="_blank" rel="noopener noreferrer">YouTubeでこの対談を見る<span class="sr-only">（外部サイト・新しいタブ）</span></a><span class="relay-talk-duration">${esc(talk.duration)}</span></div></div>
       </article>`).join('')}
     </div>
-    <div class="relay-talk-baton"><div><p class="relay-kicker">見つけた楽しみを、次のバトンに。</p><h3>見て、何が楽しみになりましたか？</h3><p>「衣装にも注目してみたい」「新曲を聴くのが楽しみ」。<br>動画からふくらんだ気持ちも、あなたらしいリレーのひとことに。</p></div><a class="button relay-button" href="#how-to">この楽しみを、リレーにつなぐ</a></div>
+    ${pickup?'<p class="relay-pickup-link"><a class="relay-text-link" href="/schedule/toma-relay/">TOMA楽しみリレーの特設ページへ <span aria-hidden="true">→</span></a></p>':'<div class="relay-talk-baton"><div><p class="relay-kicker">見つけた楽しみを、次のバトンに。</p><h3>見て、何が楽しみになりましたか？</h3><p>「衣装にも注目してみたい」「新曲を聴くのが楽しみ」。<br>動画からふくらんだ気持ちも、あなたらしいリレーのひとことに。</p></div><a class="button relay-button" href="#how-to">この楽しみを、リレーにつなぐ</a></div>'}
   </section>`;
 }

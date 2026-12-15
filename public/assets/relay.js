@@ -76,6 +76,8 @@ if(slider){
     else move(event.key==='ArrowRight'?1:-1);
   });
   window.addEventListener('resize',update);
+  // Date-limited pickups start hidden. Recheck controls when the section is shown.
+  if('ResizeObserver' in window)new ResizeObserver(update).observe(slider);
   controls.hidden=false;
   update();
 }
