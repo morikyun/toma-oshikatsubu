@@ -71,6 +71,20 @@
 .relay-talk-baton .button{max-width:290px;flex-shrink:0;text-align:center}
 @media(max-width:1000px){.relay-talk-baton{align-items:flex-start;flex-direction:column}.relay-talk-baton .button{max-width:none}}
 @media(max-width:760px){.relay-talk-slider{gap:16px}.relay-talk-heading{padding:18px 18px 16px}.relay-talk-body{padding:16px 18px}.relay-talk-baton{padding:24px 20px;margin-top:26px}.relay-talk-baton h3{font-size:22px}.relay-talk-baton .button{width:100%}}
+.relay-stream{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:28px 40px;align-items:center;margin-bottom:64px;padding:32px 36px;background:#f0e7da;border:1px solid var(--relay-border);border-left:4px solid var(--relay-red);border-radius:4px}
+.relay-stream-copy,.relay-stream-video{min-width:0}
+.relay-stream .relay-kicker{margin-bottom:9px}
+.relay-page .relay-stream h2{font-size:clamp(24px,2.5vw,30px);margin-bottom:18px}
+.relay-stream-date{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:18px}
+.relay-stream-date>span,.relay-stream-date small{font-size:13px;color:var(--relay-muted)}
+.relay-stream-date time{font-size:21px;font-weight:700;color:var(--relay-red)}
+.relay-stream .relay-stream-channel{font-size:13px;color:var(--relay-muted);margin-bottom:18px}
+.relay-stream .button{font-size:14px;min-height:44px;padding:10px 18px}
+.relay-stream-video .youtube-player,.relay-stream-video iframe{min-height:0}
+.relay-stream-video .relay-video-title{font-size:14px;line-height:1.7;font-weight:600;margin:12px 0}
+.relay-stream-video .relay-text-link{font-size:13px}
+@media(max-width:900px){.relay-stream{grid-template-columns:1fr;padding:26px 28px}.relay-stream-video{width:100%;max-width:420px}}
+@media(max-width:760px){.relay-stream{padding:24px 20px;margin-bottom:40px}.relay-stream-date time{font-size:20px}}
 .relay-place-section{background:#eef0e7;border-bottom:1px solid #d6d9ca}
 .relay-place{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:56px;padding-block:60px}
 .relay-place-copy{min-width:0;max-width:620px}
