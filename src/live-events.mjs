@@ -26,6 +26,7 @@ export function fanEventFeature(feature, now=Date.now()) {
   <div><dt>日時</dt><dd><time datetime="${feature.date}">${feature.date.replaceAll('-','.')}（${weekday(feature.date)}）</time><br>${escape(feature.time)}<small>${escape(feature.reception)}</small></dd></div>
   <div><dt>会場</dt><dd>${escape(feature.venue)}<small>${escape(feature.venueNote)}</small></dd></div>
   <div><dt>会費</dt><dd>${escape(feature.fee)}<small>${escape(feature.participation)}</small></dd></div>
+  ${feature.eligibility?`<div><dt>対象</dt><dd>${escape(feature.eligibility)}</dd></div>`:''}
   </dl>${external(feature.sourceUrl,'詳細・お申し込み案内を見る','button')}<p class="fine">内容・時間は予定です。最新の案内は主催者の記事をご確認ください。</p></div>
   </aside>`;
 }

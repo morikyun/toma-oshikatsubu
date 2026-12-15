@@ -109,6 +109,7 @@
 .live-event-date>span{font-size:11px;letter-spacing:.15em}.live-event-date strong{font:29px/1.35 Georgia,serif;letter-spacing:.01em}.live-event-date small{font-size:10px;margin-top:3px;color:var(--muted)}
 .live-event-detail{min-width:0}.live-event-detail h3{font-size:18px;margin:0 0 8px;overflow-wrap:anywhere}.live-event-detail p{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px 12px;margin:0;font-size:13px;color:var(--muted)}
 .live-event-prefecture{font-size:11px;color:var(--ink);background:#eee9df;padding:2px 10px;border-radius:2px}
+.live-event-relay{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:var(--gold)}.live-event-relay:hover{color:var(--gold)}.live-event-relay>span{display:inline-block;font-family:var(--sans);margin-left:4px}
 .live-event-link{font-size:12px;gap:10px;white-space:nowrap}.live-event-source{display:flex;justify-content:space-between;gap:24px;align-items:center;margin-top:22px}.live-event-source .fine{margin:0;font-size:11px}.live-event-source .text-link{flex-shrink:0}
 .fan-event-feature{display:grid;grid-template-columns:1.05fr 1fr;gap:52px;background:#eeebf1;border:2px solid #b5a7bf;border-radius:6px;padding:38px 40px;margin-bottom:80px;position:relative;scroll-margin-top:16px}
 .fan-event-copy{min-width:0}.fan-event-copy .eyebrow{display:flex;align-items:center;flex-wrap:wrap;gap:9px 16px;margin-bottom:24px}.fan-event-copy .eyebrow>span{font-size:10px;letter-spacing:.05em;color:#63556e;border:1px solid #b5a7bf;padding:3px 10px;border-radius:2px}
