@@ -26,3 +26,56 @@ function updatePeriod(){
 updatePeriod();
 window.addEventListener('pageshow',updatePeriod);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updatePeriod();});
+
+const shareButton=document.querySelector('[data-relay-share]');
+if(shareButton){
+  // Use the public, localized canonical URL even on a PR preview or localhost.
+  const canonical=document.querySelector('link[rel="canonical"]')?.href;
+  if(canonical){
+    const shareUrl=new URL(canonical);shareUrl.hash='relay-talks';
+    const shareStatus=document.querySelector('[data-relay-share-status]');
+    shareButton.hidden=false;
+    shareButton.addEventListener('click',async()=>{
+      try{
+        await navigator.clipboard.writeText(shareUrl.href);
+        shareStatus.textContent=translate('紹介欄のURLをコピーしました。');
+      }catch{
+        shareStatus.textContent=translate('コピーできない場合は、このURLを選択してコピーしてください。')+' '+shareUrl.href;
+      }
+    });
+  }
+}
+
+// Native scrolling keeps every video reachable without JavaScript. The buttons
+// and keyboard shortcuts move only on request, so playback is never interrupted.
+const slider=document.querySelector('[data-relay-slider]');
+if(slider){
+  const controls=document.querySelector('[data-relay-slider-controls]');
+  const previous=controls.querySelector('[data-relay-prev]');
+  const next=controls.querySelector('[data-relay-next]');
+  const cards=[...slider.querySelectorAll('.relay-talk-card')];
+  const limit=()=>Math.max(0,slider.scrollWidth-slider.clientWidth);
+  const update=()=>{
+    previous.disabled=slider.scrollLeft<=2;
+    next.disabled=slider.scrollLeft>=limit()-2;
+  };
+  const move=direction=>{
+    const positions=cards.map(card=>Math.max(0,Math.min(limit(),card.getBoundingClientRect().left-slider.getBoundingClientRect().left+slider.scrollLeft)));
+    const left=direction>0
+      ?positions.find(position=>position>slider.scrollLeft+2)??limit()
+      :positions.reverse().find(position=>position<slider.scrollLeft-2)??0;
+    slider.scrollTo({left,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  };
+  previous.addEventListener('click',()=>move(-1));
+  next.addEventListener('click',()=>move(1));
+  slider.addEventListener('scroll',update,{passive:true});
+  slider.addEventListener('keydown',event=>{
+    if(event.target!==slider||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    if(event.key==='Home'||event.key==='End')slider.scrollTo({left:event.key==='Home'?0:limit(),behavior:'instant'});
+    else move(event.key==='ArrowRight'?1:-1);
+  });
+  window.addEventListener('resize',update);
+  controls.hidden=false;
+  update();
+}
