@@ -2,6 +2,7 @@ import {parse,parseFragment,serialize} from 'parse5';
 import {createHash} from 'node:crypto';
 import {createTranslator,hasJapanese,localizedPath} from '../public/assets/locale-core.js';
 import {locales,localeFor} from '../public/assets/locales.js';
+import {addSearchMetadata} from './seo.mjs';
 export const messageId=value=>'text_'+createHash('sha256').update(value).digest('hex').slice(0,12);
 const attr=(node,name)=>node.attrs?.find(a=>a.name===name)?.value;
 const set=(node,name,value)=>{const a=node.attrs.find(a=>a.name===name);if(a)a.value=value;else node.attrs.push({name,value});};
@@ -75,5 +76,6 @@ export function localizePage(html,file,language,ja,target,base){
     }
   });
   if(missing.size)throw new Error(`Missing ${locale.label} translations in ${file}:\n${[...missing].join('\n')}`);
+  addSearchMetadata(doc,{base,path,language});
   return serialize(doc);
 }
