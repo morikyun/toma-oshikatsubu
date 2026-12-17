@@ -7,6 +7,8 @@ export const RELAY_PATH = '/schedule/toma-relay/';
 export const RELAY_GROUP = 'https://www.facebook.com/groups/535284548917832';
 const official = 'https://ameblo.jp/tomastaff/entry-12982479438.html';
 const photoSource = 'https://ameblo.jp/tomastaff/entry-12976041992.html';
+const setlist = 'https://www.youtube.com/playlist?list=PLevU-_lUN2oY';
+const setlistCreator = 'https://www.youtube.com/@hitakami2222';
 const tags = '<p class="relay-tags" translate="no">#TOMA楽しみリレー #WHITEBURN5 #總水とおま</p>';
 const external = (href,label,cls='button',category='') => `<a${category ? ` data-analytics-category="${category}"` : ''} class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${label}<span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
 const copy = id => `<button type="button" class="relay-copy" data-relay-copy="${id}" hidden>この文をコピー</button>`;
@@ -27,7 +29,7 @@ export function relayPage(now=Date.now()) {
   <nav class="container relay-breadcrumb" aria-label="パンくず"><a href="/schedule/">これからの予定</a><span aria-hidden="true">/</span><span>TOMA楽しみリレー</span></nav>
   <section class="container relay-hero" aria-labelledby="relay-title">
     <div class="relay-event-copy"><p class="relay-artist">總水とおまの音楽プロジェクト</p><p class="relay-project">超次元トリッパー☆イシュタール</p><p class="relay-event-series" translate="no">TOMA LIVE 2026</p><h1 id="relay-title" translate="no">WHITEBURN <span>5</span></h1><div class="relay-event-details"><p class="relay-event-date"><time datetime="2026-12-22">2026.12.22（火）</time><span class="relay-season">冬至</span></p><p>東京・神田明神ホール</p></div></div>
-    <figure class="relay-live-photo relay-main-photo"><img src="/assets/relay/whiteburn-3-performance.png" alt="二人の出演者が並ぶ、色鮮やかな照明のライブステージ" width="800" height="533" fetchpriority="high">${photoCaption()}<a class="relay-digest-link" href="#relay-digest">ライブの雰囲気をDigestで見る</a><br><a class="relay-digest-link" href="#relay-talks">とおまさんとファンの対談を見る</a><br><a class="relay-digest-link" href="#relay-stream">12/16 21:00の公式配信を見る</a></figure>
+    <figure class="relay-live-photo relay-main-photo"><img src="/assets/relay/whiteburn-3-performance.png" alt="二人の出演者が並ぶ、色鮮やかな照明のライブステージ" width="800" height="533" fetchpriority="high">${photoCaption()}<a class="relay-digest-link" href="#relay-digest">ライブの雰囲気をDigestで見る</a><br><a class="relay-digest-link" href="#relay-talks">とおまさんとファンの対談を見る</a><br><a class="relay-digest-link" href="#relay-stream">12/16 21:00の公式配信を見る</a><br><a class="relay-digest-link" href="#relay-setlist">12/22のセットリストを聴く</a></figure>
     <div class="relay-invitation"><p class="relay-kicker">TOMA推し活部・ファン参加企画</p><h2>TOMA楽しみリレー</h2><p class="relay-invitation-lead">このライブ、あなたは何が楽しみ？</p><p>12/22のライブに向けて、あなたの「楽しみ」をひとこと。<br>会場で聴く人も、おうちから観る人も、一緒につなごう。</p><div class="relay-actions"><a class="button relay-button" href="#how-to">リレーに参加する</a>${external(official,'公演・チケット情報','relay-text-link')}</div></div>
   </section>
   <div class="relay-dateband"><div class="container"><p><b>2026.12.04 FRI</b><span>スタート</span><i aria-hidden="true">—</i><b>12.22 TUE</b><span>開演前まで</span></p><p>WHITEBURN 5 · 神田明神ホールへ、楽しみをつなごう。</p></div></div>
@@ -41,6 +43,15 @@ export function relayPage(now=Date.now()) {
       ${external('https://www.youtube.com/watch?v=yBVoN2AkfwU','YouTubeで配信ページを開く','button relay-button','official_youtube')}
     </div>
     <div class="relay-stream-video"><div class="youtube-player"><iframe translate="no" src="https://www.youtube-nocookie.com/embed/yBVoN2AkfwU?autoplay=0&amp;playsinline=1" title="12月22日「WHITEBURN5」暁の出航に祝杯を！" width="560" height="315" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="relay-video-title" translate="no">12月22日「WHITEBURN5」暁の出航に祝杯を！</p><a class="relay-text-link" href="#relay-stream">この配信案内へのリンク</a></div>
+  </section>
+  <section class="container relay-stream relay-setlist" id="relay-setlist" aria-labelledby="relay-setlist-title">
+    <div class="relay-stream-copy"><p class="relay-kicker">ファンがつないだ、予習プレイリスト。</p><h2 id="relay-setlist-title">12/22の曲を、ひと足先に。</h2>
+      <p>とおまさんの配信で公開された12/22のセットリストを、ひたかみさんがYouTubeのプレイリストにまとめてくださいました。</p>
+      <p>当日を思い浮かべながら聴いてみると、「この曲が楽しみ！」が見つかるかもしれません。</p>
+      <p class="relay-stream-channel"><span>プレイリスト作成：</span>${external(setlistCreator,'<span translate="no">ひたかみ（@hitakami2222）</span>','relay-text-link')}</p>
+      ${external(setlist,'セットリストをYouTubeで聴く','button relay-button')}
+    </div>
+    <div class="relay-stream-video"><div class="youtube-player"><iframe translate="no" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLevU-_lUN2oY&amp;autoplay=0&amp;playsinline=1" title="WHITEBURN５セットリスト" width="560" height="315" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="relay-video-title" translate="no">WHITEBURN５セットリスト</p><a class="relay-text-link" href="#relay-setlist">このプレイリスト案内へのリンク</a></div>
   </section>
   <section class="relay-place-section" aria-labelledby="relay-place-title"><div class="container relay-place">
     <div class="relay-place-copy"><p class="relay-kicker">この日、この場所で。</p><h2 id="relay-place-title">冬至の日に、<br>神田明神で音に出会う。</h2><p class="relay-place-lead">2026年12月22日は、冬至。</p><p>季節が巡る節目に、歴史ある場所でとおまさんの音楽を味わう。その重なりにも、私たち推し活部は特別な楽しみを感じています。</p><p>神田明神の正式名称は「神田神社」。神田・日本橋・秋葉原・大手町・丸の内など、108町会の氏神様として長く親しまれてきました。</p><p>当日の会場は、神田明神文化交流館2階の「神田明神ホール」です。</p><div class="relay-place-sources">${external('https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou262.html','冬至の日付：国立天文台','relay-source-link')}${external('https://www.kandamyoujin.or.jp/profile/','神田明神について（公式）','relay-source-link')}${external('https://myoujin-hall.jp/access/','会場へのアクセス（公式）','relay-source-link')}</div></div>
