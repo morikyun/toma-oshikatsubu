@@ -9,10 +9,12 @@ const official = 'https://ameblo.jp/tomastaff/entry-12982479438.html';
 const photoSource = 'https://ameblo.jp/tomastaff/entry-12976041992.html';
 const setlist = 'https://www.youtube.com/playlist?list=PLevU-_lUN2oY';
 const setlistCreator = 'https://www.youtube.com/@hitakami2222';
-const tags = '<p class="relay-tags" translate="no">#TOMA楽しみリレー #WHITEBURN5 #總水とおま</p>';
+const tags = '#TOMA楽しみリレー #WHITEBURN5 #總水とおま #神田明神';
+const relayUrl = `https://toma-oshikatsubu.pages.dev${RELAY_PATH}`;
+const postFooter = `<p class="relay-tags" translate="no">${tags}</p><p class="relay-post-guide">ライブの楽しみをつなぐ「TOMA楽しみリレー」<br>参加方法はこちら👇<br><span translate="no">${relayUrl}</span></p>`;
 const external = (href,label,cls='button',category='') => `<a${category ? ` data-analytics-category="${category}"` : ''} class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${label}<span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
 const copy = id => `<button type="button" class="relay-copy" data-relay-copy="${id}" hidden>この文をコピー</button>`;
-const post = (id,paragraphs) => `<div class="relay-post-text" id="${id}">${paragraphs.map(p=>`<p>${p}</p>`).join('')}${tags}</div>`;
+const post = (id,paragraphs) => `<div class="relay-post-text" id="${id}">${paragraphs.map(p=>`<p>${p}</p>`).join('')}${postFooter}</div>`;
 const baton = '次のバトン、どうぞ！ 12/22、あなたは何が楽しみ？';
 const photoCaption = () => `<figcaption><a href="${photoSource}" target="_blank" rel="noopener noreferrer">WHITEBURN 3のライブより<span class="sr-only">（公式スタッフブログ・新しいタブ）</span></a><span translate="no">撮影：松谷亮志</span></figcaption>`;
 
@@ -61,7 +63,7 @@ export function relayPage(now=Date.now()) {
     <li><span class="relay-step-icon" aria-hidden="true">♡</span><h3>楽しみを、ひとつ。</h3><p>「12/22、私はこれが楽しみ」を考えてみよう。ひとことでも、じっくり書いても。</p></li>
     <li><span class="relay-step-icon" aria-hidden="true">✎</span><h3>いつもの場所に投稿。</h3><p>Facebook、アメブロ、X、Instagram、TikTokなどで、問いかけと共通タグを添えて。</p></li>
     <li><span class="relay-step-icon" aria-hidden="true">✦</span><h3>「ありがとう」で、つなぐ。</h3><p>見かけた投稿に返信したり、引用したり。「私も楽しみ！」だけでも、うれしいバトンです。</p></li>
-  </ol><div class="relay-post-preview" aria-label="楽しみとありがとうがつながる投稿の見本"><p class="relay-art-label">こんなふうに、つながっていく。</p><div class="relay-paper relay-paper-one"><span>投稿の見本</span><p>歌を生で聴けるのが<br><strong>楽しみ！</strong></p><small translate="no">#TOMA楽しみリレー #總水とおま</small></div><div class="relay-paper relay-paper-two"><span>返信の見本</span><p>つないでくれて<br><strong>ありがとう！</strong></p><small>私も、その瞬間が楽しみ。</small></div><p class="relay-art-footer">あなたの言葉で、次の人へ。</p></div></section>
+  </ol><div class="relay-post-preview" aria-label="楽しみとありがとうがつながる投稿の見本"><p class="relay-art-label">こんなふうに、つながっていく。</p><div class="relay-paper relay-paper-one"><span>投稿の見本</span><p>歌を生で聴けるのが<br><strong>楽しみ！</strong></p><small translate="no">${tags}</small></div><div class="relay-paper relay-paper-two"><span>返信の見本</span><p>つないでくれて<br><strong>ありがとう！</strong></p><small>私も、その瞬間が楽しみ。</small></div><p class="relay-art-footer">あなたの言葉で、次の人へ。</p></div></section>
   <section class="container relay-template" aria-labelledby="template-title"><div><p class="relay-kicker">まずは、この形から。</p><h2 id="template-title">ひとことを入れるだけ。</h2><p>コピーして、角かっこの部分をあなたの言葉に。<br>文章の長さも、語り口も自由です。</p></div><div class="relay-template-paper">${post('relay-template',['バトン受け取った！🙌','12/22、私はこれが楽しみ → ［あなたのひとこと］',baton])}${copy('relay-template')}</div></section>
   <section class="container relay-section" id="examples"><div class="relay-heading"><p class="relay-kicker">FIND YOUR WORDS</p><h2>あなたらしい、つなぎ方。</h2><p>短くても、長くても。写真があっても、なくても。</p><p class="relay-example-note">以下はすべて投稿・返信の見本です。実際の参加者の投稿ではありません。気に入った表現を、あなたの気持ちに合わせて変えてください。</p></div>
   <div class="relay-example-grid">
