@@ -38,8 +38,8 @@ const read = async name => JSON.parse(await fs.readFile(path.join(root,'content'
 const [terms, channels, videos, snapshot, site, privacy] = await Promise.all(['terms','channels','videos','youtube-snapshot','site','privacy'].map(read));
 checkTrustedLinks({site, privacy, channels});
 for (const list of [terms,videos,snapshot.schedule.events]) assert.equal(list.length,new Set(list.map(v=>v.id)).size,'Duplicate content id');
-assert.equal(channels.length,17,'All 17 requested channels must be included');
-const expectedHandles=['charenja_ren','makyon','shion987','黒川宇宙研究所','maimaiの色いろなお話し','amo01721','yuricomoon','Misato-Morisaki','Izumi-bn1hv','serum-saori','kimie-014','yoshi_treasure_map','morikyun2026','神樂安珠那','TOMANIALIVE','のりのりのりこ-v2b','カオス屋みや'];
+assert.equal(channels.length,18,'All 18 requested channels must be included');
+const expectedHandles=['charenja_ren','makyon','shion987','黒川宇宙研究所','maimaiの色いろなお話し','amo01721','yuricomoon','Misato-Morisaki','Izumi-bn1hv','serum-saori','kimie-014','yoshi_treasure_map','morikyun2026','神樂安珠那','TOMANIALIVE','のりのりのりこ-v2b','カオス屋みや','hitakami2222'];
 assert.deepEqual(channels.map(c=>c.handle),expectedHandles,'Requested channel ordering and handles');
 assert.equal(new Set(channels.map(c=>c.channelId)).size,channels.length,'Unique channel IDs');
 for (const c of channels) assert.match(c.channelId,/^UC[\w-]{22}$/,'Valid stable channel ID');

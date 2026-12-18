@@ -219,5 +219,18 @@
     "verified": "2026-11-18",
     "role": "仮装部 部長",
     "prefecture": "東京"
+  },
+  {
+    "id": "channel-18",
+    "handle": "hitakami2222",
+    "name": "ひたかみ",
+    "channelId": "UCYOWwmjttV-H5azV67H4i8w",
+    "url": "https://www.youtube.com/@hitakami2222",
+    "mark": "ひたかみ",
+    "description": "ゲストとの対談や、音楽・自然とふれあう日々の楽しみを発信するチャンネル。",
+    "tag": "ゲストとのトーク",
+    "verified": "2026-12-18",
+    "role": "部員",
+    "prefecture": "岩手"
   }
 ]
