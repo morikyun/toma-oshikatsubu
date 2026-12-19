@@ -41,6 +41,26 @@ const talks = [
     duration: '約41分',
     description: '黒川宇宙研究所で、新曲の歌詞に込めた想いや、神田明神でライブを開くことについて語る対談。みんなで一緒につくるライブを、どんな気持ちで迎えたいか考えるきっかけに。',
   },
+  {
+    id: 'BF1RkH7axSI',
+    theme: '冬至のライブを、もう少し深く',
+    heading: 'タロットでひもとく、12月22日。',
+    host: '阿川紫音 × 總水とおま',
+    channel: '阿川紫音『シオンの花』',
+    title: 'とおまのお題、タロットカードに聞いてみた！12/22神田明神WHITEBURN５✨總水とおまさんゲストにお迎えしてお送りします！',
+    duration: '約47分',
+    description: '阿川紫音さんが引いた「太陽」のカードから、冬至の「反転」と新曲の歌詞がつながります。最後は、ライブの後に何をするといいか、ふたりでカードに聞いてみます。',
+  },
+  {
+    id: 'cOYiRnBSyMY',
+    theme: 'イシュタールの原点をたどる',
+    heading: 'バンド名を考えていたら、宇宙船？',
+    host: 'いずみchannel × 總水とおま',
+    channel: 'いずみchannel',
+    title: '【イシュタール特別編】總水とおまが語る知られざる関係性！イシュタールとの出会い、そしてこれから始まる新たな世界',
+    duration: '約50分',
+    description: 'いずみさんが、とおまさんとイシュタールの出会いや、CDづくりを支えた仲間のことを聞きます。最後には、ライブ前にみんなで集まる「プレへそ」のお誘いも。',
+  },
 ];
 
 const esc = value => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,10 +70,13 @@ export function relayTalks({pickup=false,now=Date.now()}={}) {
   return `<section class="container relay-section relay-talks${pickup?' relay-pickup':''}" id="relay-talks"${pickup?' data-event-date="2026-12-22" hidden':''} aria-labelledby="relay-talks-title">
     <div class="relay-heading">
       <p class="relay-kicker">${pickup?'PICK UP · 12/22のライブに向けて':'音の次は、とおまさんの言葉から。'}</p>
-      <h2 id="relay-talks-title">${pickup?'總水とおまさん出演の、4つの対談。':'話を聞くと、<br>ライブがもっと楽しみに。'}</h2>
+      <h2 id="relay-talks-title">${pickup?`總水とおまさん出演の、${talks.length}つの対談。`:'話を聞くと、<br>ライブがもっと楽しみに。'}</h2>
       <p>ファンのYouTubeに、とおまさんがゲスト出演。<br>ライブの背景や舞台裏を知ると、当日に出会う音や景色も、少し違って感じられるかもしれません。</p>
-      <p class="relay-talk-choice">気になる1本から、どうぞ。順にたどるなら、ライブの流れから舞台裏、物語、新曲へ。</p>
-      <div class="relay-talk-share"><a class="relay-text-link" href="#relay-talks">この動画紹介へのリンク</a><button type="button" class="relay-copy" data-relay-share hidden>URLをコピー</button><span class="relay-talk-share-status" data-relay-share-status role="status" aria-live="polite"></span></div>
+      <p class="relay-talk-choice">ツアーの歩みや舞台裏、新曲、冬至、イシュタールとの出会い。気になる1本から、どうぞ。</p>
+      <div class="relay-talk-share">
+        <a class="relay-text-link" href="https://www.youtube.com/playlist?list=PLOvdTKaDamrs" target="_blank" rel="noopener noreferrer">YouTube再生リスト（対談${talks.length}本＋当日の楽しみ方）<span class="sr-only">（外部サイト・新しいタブ）</span></a>
+        <a class="relay-text-link" href="#relay-talks">この動画紹介へのリンク</a><button type="button" class="relay-copy" data-relay-share hidden>URLをコピー</button><span class="relay-talk-share-status" data-relay-share-status role="status" aria-live="polite"></span>
+      </div>
     </div>
     <div class="relay-talk-toolbar"><p>左右に送って、気になる対談を選べます。</p><div class="relay-talk-controls" data-relay-slider-controls hidden><button type="button" data-relay-prev aria-label="前の動画へ" aria-controls="relay-talk-track" disabled><span aria-hidden="true">←</span></button><button type="button" data-relay-next aria-label="次の動画へ" aria-controls="relay-talk-track"><span aria-hidden="true">→</span></button></div></div>
     <div class="relay-talk-slider" id="relay-talk-track" data-relay-slider tabindex="0" role="region" aria-label="とおまさんとの対談動画。左右にスクロールできます。">

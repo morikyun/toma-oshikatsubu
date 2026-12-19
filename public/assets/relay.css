@@ -61,6 +61,7 @@
 .relay-talk-theme{display:flex;align-items:center;gap:10px;color:var(--relay-red);font-size:13px!important;font-weight:600;margin-bottom:8px}
 .relay-talk-theme span{font:500 21px/1.4 Georgia,serif}
 .relay-talk-heading h3{font:600 20px/1.6 var(--serif);margin-bottom:8px}
+.relay-talk-heading h3:lang(ja){word-break:keep-all;overflow-wrap:anywhere}
 .relay-talk-host{font-size:12px!important;color:var(--relay-muted);margin:0}
 .relay-talk-card .youtube-player,.relay-talk-card iframe{min-height:0}
 .relay-talk-body{padding:18px 20px;display:flex;flex-direction:column;flex:1}
