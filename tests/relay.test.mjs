@@ -7,17 +7,21 @@ import {relayPage,relayEntrance,RELAY_PATH,RELAY_START,RELAY_GROUP} from '../src
 import {relayTalks} from '../src/relay-talks.mjs';
 import {eventExpiry,eventIsCurrent} from '../public/assets/event-dates.js';
 
-test('fan video pickup shares all four talks and expires at midnight in Japan; relay talks stay available',()=>{
+test('fan video pickup shares the six talks and playlist until midnight in Japan; the relay keeps both',()=>{
  const during=Date.parse('2026-12-22T23:59:59.999+09:00'),after=during+1;
  const pickup=relayTalks({pickup:true,now:during});
  const videoIds=html=>[...html.matchAll(/youtube-nocookie\.com\/embed\/([^?]+)/g)].map(match=>match[1]);
- assert.deepEqual(videoIds(pickup),['sHjHsOp_QOs','sdBXp4BSVK4','SYbjVdHorok','ShJJuqV7ZM8']);
- assert.deepEqual(videoIds(pickup),videoIds(relayTalks()));
+ const ids=['sHjHsOp_QOs','sdBXp4BSVK4','SYbjVdHorok','ShJJuqV7ZM8','BF1RkH7axSI','cOYiRnBSyMY'];
+ for(const html of [pickup,relayTalks({now:after})]){
+  assert.deepEqual(videoIds(html),ids);
+  for(const id of ids)assert.ok(html.includes(`href="https://www.youtube.com/watch?v=${id}"`));
+  assert.ok(html.includes('href="https://www.youtube.com/playlist?list=PLOvdTKaDamrs"'));
+ }
+ assert.match(pickup,/總水とおまさん出演の、6つの対談。/);
  assert.match(pickup,/data-event-date="2026-12-22" hidden/);
  assert.match(pickup,/href="\/schedule\/toma-relay\/"/);
  assert.ok(!pickup.includes('href="#how-to"'));
  assert.equal(relayTalks({pickup:true,now:after}),'');
- assert.equal(videoIds(relayTalks({now:after})).length,4);
 });
 
 test('a cached fan pickup expires without a rebuild, including an open or restored tab, without fetching live events',async()=>{
