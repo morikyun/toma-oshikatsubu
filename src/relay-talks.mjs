@@ -61,6 +61,16 @@ const talks = [
     duration: '約50分',
     description: 'いずみさんが、とおまさんとイシュタールの出会いや、CDづくりを支えた仲間のことを聞きます。最後には、ライブ前にみんなで集まる「プレへそ」のお誘いも。',
   },
+  {
+    id: 'UuOXFnvIJWE',
+    theme: '音楽の原点と未来を聞く',
+    heading: 'ライブの音を、足の裏で感じる？',
+    host: '村田有理子（YURICOMOON） × 總水とおま',
+    channel: 'yuricomoon',
+    title: '總水とおま特別インタビュー｜音楽で時代を創る。音楽活動の原点と描く未来',
+    duration: '約46分',
+    description: 'リハーサルを終えたとおまさんが、演奏と息を合わせる映像チームのことや、会場で試してほしい音の楽しみ方を語ります。音楽活動の原点や、子どもたちへの願いも。',
+  },
 ];
 
 const esc = value => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -72,7 +82,7 @@ export function relayTalks({pickup=false,now=Date.now()}={}) {
       <p class="relay-kicker">${pickup?'PICK UP · 12/22のライブに向けて':'音の次は、とおまさんの言葉から。'}</p>
       <h2 id="relay-talks-title">${pickup?`總水とおまさん出演の、${talks.length}つの対談。`:'話を聞くと、<br>ライブがもっと楽しみに。'}</h2>
       <p>ファンのYouTubeに、とおまさんがゲスト出演。<br>ライブの背景や舞台裏を知ると、当日に出会う音や景色も、少し違って感じられるかもしれません。</p>
-      <p class="relay-talk-choice">ツアーの歩みや舞台裏、新曲、冬至、イシュタールとの出会い。気になる1本から、どうぞ。</p>
+      <p class="relay-talk-choice">ツアーの歩みや舞台裏、新曲、冬至、イシュタールとの出会い、そして音楽の原点。気になる1本から、どうぞ。</p>
       <div class="relay-talk-share">
         <a class="relay-text-link" href="https://www.youtube.com/playlist?list=PLOvdTKaDamrs" target="_blank" rel="noopener noreferrer">YouTube再生リスト（対談${talks.length}本＋当日の楽しみ方）<span class="sr-only">（外部サイト・新しいタブ）</span></a>
         <a class="relay-text-link" href="#relay-talks">この動画紹介へのリンク</a><button type="button" class="relay-copy" data-relay-share hidden>URLをコピー</button><span class="relay-talk-share-status" data-relay-share-status role="status" aria-live="polite"></span>
