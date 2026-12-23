@@ -46,6 +46,27 @@ test('a cached fan pickup expires without a rebuild, including an open or restor
  }
 });
 
+test('the relay shows the credited WHITEBURN 5 photos and keeps the shared gallery link',()=>{
+ const html=relayPage();
+ const gallery=html.match(/<section [^>]*id="relay-digest"[\s\S]*?<\/section>/)?.[0];
+ assert.ok(gallery);
+ assert.ok(html.includes('href="#relay-digest"'));
+ assert.doesNotMatch(gallery,/<iframe|<video|youtube/i);
+ assert.doesNotMatch(html,/whiteburn-3-|tKrLZ7mfVF8/);
+ const source='https://ameblo.jp/tomastaff/entry-12988297800.html';
+ const photos=part=>[...part.matchAll(/<figure class="relay-live-photo">([\s\S]*?)<\/figure>/g)].map(([,figure])=>{
+  assert.match(figure,/<figcaption>.*撮影：松谷亮志.*<\/figcaption>/);
+  assert.match(figure,/alt="[^"]+"/);
+  const size=figure.includes('whiteburn-5-group.jpg')?'width="1840" height="1060"':'width="2000" height="1333"';
+  assert.ok(figure.includes(size));
+  return figure.match(/src="\/assets\/relay\/whiteburn-5-(\w+)\.jpg"/)[1];
+ });
+ const hero=html.slice(0,html.indexOf('id="relay-thanks"'));
+ assert.ok(hero.includes(source)&&gallery.includes(source));
+ assert.deepEqual(photos(hero),['stage']);
+ assert.deepEqual(photos(gallery),['backstage','stage','vocal','group']);
+});
+
 test('relay examples are labeled, copy targets are unique, and the confirmed group is linked',()=>{
  const html=relayPage();
  assert.equal(RELAY_START,'2026-12-04');

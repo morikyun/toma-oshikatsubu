@@ -28,13 +28,13 @@
 .relay-button{background:var(--relay-red);color:#fffdf9;border-color:var(--relay-red);font-size:16px;min-height:52px;padding:13px 24px}
 .relay-button:hover{background:#863325;border-color:#863325}
 .relay-text-link{font-size:16px;text-decoration:underline;text-underline-offset:6px;font-weight:600}
-.relay-live-preview{border-bottom:1px solid var(--relay-border)}
-.relay-media-grid{display:grid;grid-template-columns:1.15fr 1fr;align-items:start;gap:32px}
-.relay-digest-video{min-width:0}
-.relay-digest-video .youtube-player{min-height:0;background:#222}
-.relay-digest-video iframe{min-height:0}
-.relay-digest-video .relay-video-title{font-size:14px;font-weight:600;margin:12px 0 4px}
-.relay-digest-video .relay-text-link{font-size:14px}
+.relay-gallery .relay-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 24px}
+.relay-gallery .relay-kicker{margin-bottom:8px}
+.relay-gallery .relay-heading h2{margin:0}
+.relay-gallery .relay-text-link{font-size:14px}
+.relay-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
+.relay-photo-grid .relay-live-photo:last-child{grid-column:1/-1}
+.relay-photo-grid figcaption span:last-child{margin-left:auto}
 .relay-talks .relay-heading{max-width:850px}
 .relay-talks.relay-pickup{padding-block:0 44px;margin-bottom:48px;border-bottom:1px solid var(--relay-border);scroll-margin-top:110px}
 .relay-pickup .relay-heading h2{font-size:clamp(25px,3vw,34px);line-height:1.6;letter-spacing:.03em}
@@ -148,7 +148,8 @@
   .relay-letter-body{grid-template-columns:1fr;gap:16px;padding-block:34px}
   .relay-page .relay-letter h2{font-size:clamp(21px,6vw,28px)}
   .relay-jumps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-  .relay-media-grid{grid-template-columns:1fr;gap:28px}
+  .relay-gallery .relay-heading h2{font-size:clamp(20px,6.8vw,28px)}
+  .relay-photo-grid{grid-template-columns:1fr;gap:24px}
   .relay-template-mobile{display:grid;margin-bottom:45px}
   #examples .relay-heading h2{font-size:clamp(19px,6.35vw,28px)}
   .relay-example .relay-copy{width:100%}
