@@ -1444,7 +1444,9 @@
     "text_965f6feac4c1": "写真の拡大表示",
     "text_da39c794fbce": "拡大",
     "text_b786b491243b": "全体表示",
-    "text_f6c244f98893": "閉じる"
+    "text_f6c244f98893": "閉じる",
+    "text_e53ebe3cc2d9": "前の写真",
+    "text_589eec971784": "次の写真"
   },
   "runtime": {
     "external": "（外部サイト・新しいタブ）",

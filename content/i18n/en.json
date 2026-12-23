@@ -1444,7 +1444,9 @@
     "text_965f6feac4c1": "Photo viewer",
     "text_da39c794fbce": "Zoom in",
     "text_b786b491243b": "Fit to screen",
-    "text_f6c244f98893": "Close"
+    "text_f6c244f98893": "Close",
+    "text_e53ebe3cc2d9": "Previous photo",
+    "text_589eec971784": "Next photo"
   },
   "runtime": {
     "external": " (external site, opens in a new tab)",

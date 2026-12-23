@@ -7,6 +7,13 @@ if(viewer?.showModal){
   const label=viewer.querySelector('[data-photo-label]');
   const close=viewer.querySelector('[data-photo-close]');
   const zoom=viewer.querySelector('[data-photo-zoom]');
+  const nav=viewer.querySelector('.relay-viewer-nav');
+  const position=nav.querySelector('[data-photo-position]');
+  const description=nav.querySelector('[data-photo-description]');
+  const galleries=Array.from(document.querySelectorAll('[data-photo-gallery]'),
+    gallery=>[...gallery.querySelectorAll('.relay-photo-open')]);
+  let photos=[],index=0;
+  let swipeStart=null,swiped=false;
 
   function updateZoom(){
     if(!viewer.open)return;
@@ -25,25 +32,65 @@ if(viewer?.showModal){
     }
   }
 
+  function showPhoto(next){
+    index=(next+photos.length)%photos.length;
+    const link=photos[index];
+    const caption=link.closest('figure').querySelector('figcaption');
+    label.textContent=(caption.querySelector('[data-photo-credit]')||caption).textContent;
+    const photo=link.querySelector('img').cloneNode();
+    photo.loading='eager';
+    photo.draggable=false;
+    viewer.classList.remove('is-zoomed');
+    frame.replaceChildren(photo);
+    nav.hidden=photos.length<2;
+    position.textContent=`${index+1} / ${photos.length}`;
+    description.textContent=photo.alt;
+    if(!viewer.open)viewer.showModal();
+    updateZoom();
+  }
+
   document.querySelectorAll('.relay-photo-open').forEach(link=>{
     link.setAttribute('aria-haspopup','dialog');
     link.addEventListener('click',event=>{
       if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
       event.preventDefault();
-      const caption=link.closest('figure').querySelector('figcaption');
-      label.textContent=(caption.querySelector('[data-photo-credit]')||caption).textContent;
-      const photo=link.querySelector('img').cloneNode();
-      photo.loading='eager';
-      frame.replaceChildren(photo);
-      viewer.classList.remove('is-zoomed');
-      viewer.showModal();
-      updateZoom();
+      // The hero opens the same group shot as the final photo in the live gallery.
+      photos=galleries.find(group=>group.some(item=>item.href===link.href))||[link];
+      showPhoto(photos.findIndex(item=>item.href===link.href));
     });
+  });
+  nav.querySelector('[data-photo-prev]').addEventListener('click',()=>showPhoto(index-1));
+  nav.querySelector('[data-photo-next]').addEventListener('click',()=>showPhoto(index+1));
+  viewer.addEventListener('keydown',event=>{
+    if(nav.hidden||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+    if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+    event.preventDefault();
+    showPhoto(index+(event.key==='ArrowRight'?1:-1));
+  });
+
+  // At full resolution the browser owns the gesture so the user can pan.
+  frame.addEventListener('pointerdown',event=>{
+    swipeStart=null;
+    swiped=false;
+    if(nav.hidden||!event.isPrimary||event.button!==0||viewer.classList.contains('is-zoomed'))return;
+    swipeStart={id:event.pointerId,x:event.clientX,y:event.clientY};
+    event.target.setPointerCapture(event.pointerId);
+  });
+  frame.addEventListener('pointercancel',()=>{swipeStart=null;});
+  frame.addEventListener('pointerup',event=>{
+    const start=swipeStart;
+    swipeStart=null;
+    if(!start||start.id!==event.pointerId)return;
+    const dx=event.clientX-start.x,dy=event.clientY-start.y;
+    // Ignore the click following a drag, including short or diagonal gestures.
+    swiped=Math.hypot(dx,dy)>10;
+    if(Math.abs(dx)>=44&&Math.abs(dx)>Math.abs(dy)*1.5)showPhoto(index+(dx<0?1:-1));
   });
   zoom.addEventListener('click',()=>toggleZoom());
   close.addEventListener('click',()=>viewer.close());
   viewer.addEventListener('click',event=>{
     const target=event.target;
+    if(swiped&&(target===viewer||frame.contains(target)))return;
     if(target===viewer||target===frame)viewer.close();
     else if(target.tagName==='IMG')toggleZoom(event.offsetX/target.width,event.offsetY/target.height);
   });
