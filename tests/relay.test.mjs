@@ -54,7 +54,7 @@ test('relay examples are labeled, copy targets are unique, and the confirmed gro
  assert.ok(html.indexOf('id="relay-letter-title"')<html.indexOf('id="relay-template"'));
  assert.match(html,/実際の参加者の投稿ではありません/);assert.match(html,/AI生成/);
  assert.ok(html.includes(RELAY_GROUP));assert.match(html,/ファンによる自主企画/);
- const ids=new Set(),targets=[],links=[];let cards=0,posts=0;
+ const ids=new Set(),targets=[],links=[],editors=[];let cards=0,posts=0;
  const textOf=node=>node.value??(node.childNodes||[]).map(textOf).join('');
  function visit(node){
   const attrs=Object.fromEntries((node.attrs||[]).map(a=>[a.name,a.value]));
@@ -67,11 +67,26 @@ test('relay examples are labeled, copy targets are unique, and the confirmed gro
    assert.ok(post.includes('#TOMA楽しかったリレー #WHITEBURN5 #總水とおま #神田明神'));
    assert.ok(post.endsWith('https://toma-oshikatsubu.pages.dev'+RELAY_PATH));
   }
-  if((attrs.class||'').split(' ').includes('relay-example'))cards++;
+  if((attrs.class||'').split(' ').includes('relay-example')){
+   cards++;
+   assert.match(textOf(node),/コピー用/);
+   assert.match(textOf(node),/この例文をコピー/);
+  }
+  if(node.tagName==='textarea')editors.push(attrs);
   for(const c of node.childNodes||[])visit(c);
  }
- visit(parse(html));assert.equal(cards,6);assert.equal(targets.length,10);
- assert.equal(posts,7);
+ visit(parse(html));assert.equal(cards,6);assert.equal(targets.length,11);
+ assert.equal(new Set(targets).size,targets.length);
+ assert.equal(posts,8);
+ assert.match(html,/コピーして使える感想の見本/);
+ assert.match(html,/ご自身のSNSやブログに貼り付けて/);
+ assert.equal(editors.length,2);
+ assert.ok(html.indexOf('id="'+editors[0].id+'"')<html.indexOf('id="examples"'));
+ assert.ok(html.indexOf('id="'+editors[1].id+'"')>html.indexOf('id="relay-scenery"'));
+ for(const editor of editors){
+  assert.ok(ids.has(editor['aria-describedby']));
+  assert.ok(html.includes('for="'+editor.id+'"'));
+ }
  for(const id of [...targets,...links])assert.ok(ids.has(id),id);
  for(const id of ['how-to','relay-template','examples','gather','relay-talks','relay-setlist','relay-digest','relay-stream'])assert.ok(links.includes(id),id);
 });
@@ -85,28 +100,48 @@ test('the post-show relay is open on the schedule without reviving pre-show prom
   assert.doesNotMatch(html,/data-event-date|data-relay-closed|募集期間は終了|開演前まで|公演・チケット|あなたは何が楽しみ|#TOMA楽しみリレー/);
  }
 });
-test('a personal note stays plain text in the draft until the user copies it',async()=>{
+test('both editors share a plain-text draft and copy it only on request',async()=>{
  const source=(await readFile(new URL('../public/assets/relay.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
- let update,copy,copied;
- const note={value:'',addEventListener:(name,handler)=>{if(name==='input')update=handler;}};
- const message={textContent:''},editor={hidden:true,querySelector:()=>note},status={};
- const draft={get innerText(){return '楽しかった！\n'+message.textContent+'\n#TOMA楽しかったリレー';}};
- const button={textContent:'この文をコピー',dataset:{relayCopy:'relay-draft'},addEventListener:(name,handler)=>{if(name==='click')copy=handler;}};
- const elements={'[data-relay-copy-status]':status,'[data-relay-editor]':editor,'[data-relay-message]':message,'[data-relay-copy="relay-draft"]':button};
- vm.runInNewContext(source,{translate:x=>x,window:{addEventListener:()=>{}},
+ let copied,restore;
+ const status={};
+ function composer(id){
+  const note={value:'',addEventListener:(name,handler)=>{if(name==='input')note.update=handler;}};
+  const message={textContent:''},editor={hidden:true};
+  const draft={get innerText(){return '楽しかった！\n'+message.textContent+'\n#TOMA楽しかったリレー';}};
+  const button={textContent:'投稿文をコピー',dataset:{relayCopy:id},addEventListener:(name,handler)=>{if(name==='click')button.copy=handler;}};
+  const elements={'[data-relay-editor]':editor,textarea:note,'[data-relay-message]':message,'[data-relay-copy]':button};
+  return {note,message,editor,button,draft,querySelector:selector=>elements[selector]};
+ }
+ const top=composer('relay-draft'),bottom=composer('relay-draft-after-examples');
+ const editors=[top,bottom];
+ const buttons=editors.map(el=>el.button);
+ vm.runInNewContext(source,{translate:x=>x,window:{addEventListener:(name,handler)=>{if(name==='pageshow')restore=handler;}},
   navigator:{clipboard:{writeText:async text=>{copied=text;}}},
-  document:{querySelector:selector=>elements[selector],querySelectorAll:()=>[button],getElementById:()=>draft}
+  document:{
+   querySelector:selector=>selector==='[data-relay-copy-status]'?status:null,
+   querySelectorAll:selector=>selector==='[data-relay-composer]'?editors:selector==='[data-relay-copy]'?buttons:[],
+   getElementById:id=>editors.find(el=>el.button.dataset.relayCopy===id).draft
+  }
  });
- assert.equal(editor.hidden,false);
- note.value='  <大好き>\n最高だった！  ';
- update();
- assert.equal(message.textContent,note.value.trim());
- assert.equal(copied,undefined);
- await copy();
- assert.equal(copied,'楽しかった！\n<大好き>\n最高だった！\n#TOMA楽しかったリレー');
- assert.equal(button.textContent,'コピーしました');
- note.value='';update();
- assert.equal(message.textContent,'');assert.equal(button.textContent,'この文をコピー');
+ assert.ok(editors.every(({editor})=>!editor.hidden));
+ for(const [from,to,text] of [[top,bottom,'  <大好き>\n最高だった！  '],[bottom,top,'あの歌声！🙌']]){
+  copied=undefined;
+  from.note.value=text;
+  from.note.update();
+  assert.equal(from.note.value,text);
+  assert.equal(to.note.value,text);
+  assert.ok(editors.every(el=>el.message.textContent===text.trim()));
+  assert.ok(buttons.every(button=>button.textContent==='投稿文をコピー'));
+  assert.equal(copied,undefined);
+  await to.button.copy();
+  assert.equal(copied,'楽しかった！\n'+text.trim()+'\n#TOMA楽しかったリレー');
+  assert.equal(to.button.textContent,'コピーしました');
+ }
+ bottom.note.value='';bottom.note.update();
+ assert.ok(editors.every(el=>!el.note.value&&!el.message.textContent));
+ bottom.note.value='戻る操作で復元した下書き';restore();
+ assert.equal(top.note.value,bottom.note.value);
+ assert.equal(top.message.textContent,bottom.note.value);
 });
 test('copy buttons copy only on a user click and preserve the post text and shared hashtags',async()=>{
  const source=(await readFile(new URL('../public/assets/relay.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
@@ -116,7 +151,7 @@ test('copy buttons copy only on a user click and preserve the post text and shar
   const status={textContent:''},target={innerText:text},button={dataset:{relayCopy:'post'},hidden:true,addEventListener:(name,fn)=>{handler=fn;}};
   vm.runInNewContext(source,{translate:x=>x,
    navigator:{clipboard:{writeText:async value=>{if(blocked)throw Error('unavailable');copied=value;}}},
-   document:{querySelector:selector=>selector==='[data-relay-copy-status]'?status:null,querySelectorAll:()=>[button],getElementById:()=>target,addEventListener:()=>{},createRange:()=>({selectNodeContents:node=>{assert.equal(node,target);selected=true;}})},
+   document:{querySelector:selector=>selector==='[data-relay-copy-status]'?status:null,querySelectorAll:selector=>selector==='[data-relay-copy]'?[button]:[],getElementById:()=>target,addEventListener:()=>{},createRange:()=>({selectNodeContents:node=>{assert.equal(node,target);selected=true;}})},
    window:{addEventListener:()=>{},getSelection:()=>({removeAllRanges:()=>{},addRange:()=>{}})}
   });
   assert.equal(button.hidden,false);assert.equal(copied,null);

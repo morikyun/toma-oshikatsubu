@@ -19,22 +19,33 @@ document.querySelectorAll('[data-relay-copy]').forEach(button=>{
   });
 });
 
-// Keep the draft on this page. Only copy the rendered text on a button click.
-const editor=document.querySelector('[data-relay-editor]');
-if(editor){
-  const note=editor.querySelector('textarea');
-  const message=document.querySelector('[data-relay-message]');
-  const button=document.querySelector('[data-relay-copy="relay-draft"]');
-  const label=button.textContent;
-  function updateDraft(){
-    message.textContent=note.value.trim();
-    button.textContent=label;
+// The two mobile editors share one in-page draft. Do not replace the active
+// textarea's value while the user is typing or composing Japanese text.
+const composers=[...document.querySelectorAll('[data-relay-composer]')].map(section=>{
+  const button=section.querySelector('[data-relay-copy]');
+  section.querySelector('[data-relay-editor]').hidden=false;
+  return {
+    note:section.querySelector('textarea'),
+    message:section.querySelector('[data-relay-message]'),
+    button,label:button.textContent
+  };
+});
+if(composers.length){
+  function syncDraft(source){
+    for(const {note,message,button,label} of composers){
+      if(note!==source)note.value=source.value;
+      message.textContent=source.value.trim();
+      button.textContent=label;
+    }
     status.textContent='';
   }
-  note.addEventListener('input',updateDraft);
-  window.addEventListener('pageshow',updateDraft);
-  editor.hidden=false;
-  updateDraft();
+  function restoreDraft(){
+    const current=composers.find(({note})=>note.value)||composers[0];
+    syncDraft(current.note);
+  }
+  for(const {note} of composers)note.addEventListener('input',()=>syncDraft(note));
+  window.addEventListener('pageshow',restoreDraft);
+  restoreDraft();
 }
 
 const shareButton=document.querySelector('[data-relay-share]');
