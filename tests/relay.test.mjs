@@ -63,8 +63,20 @@ test('the relay shows the credited WHITEBURN 5 photos and keeps the shared galle
  });
  const hero=html.slice(0,html.indexOf('id="relay-thanks"'));
  assert.ok(hero.includes(source)&&gallery.includes(source));
- assert.deepEqual(photos(hero),['stage']);
+ assert.deepEqual(photos(hero),['group']);
  assert.deepEqual(photos(gallery),['backstage','stage','vocal','group']);
+});
+
+test('every relay photo links to its full image and shares one accessible viewer',()=>{
+ const html=relayPage();
+ const links=[...html.matchAll(/<a class="relay-photo-open" href="([^"]+)"[^>]*>\s*<img src="([^"]+)"/g)];
+ assert.equal(links.length,8);
+ assert.equal(links.length,html.match(/<img /g).length);
+ for(const [,href,src] of links)assert.equal(href,src);
+ assert.equal(html.match(/<dialog /g).length,1);
+ assert.match(html,/<dialog class="relay-viewer" aria-label="[^"]+">/);
+ assert.match(html,/<button [^>]*data-photo-zoom/);
+ assert.match(html,/<button [^>]*data-photo-close autofocus/);
 });
 
 test('relay examples are labeled, copy targets are unique, and the confirmed group is linked',()=>{

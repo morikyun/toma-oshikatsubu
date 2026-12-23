@@ -22,11 +22,21 @@ const photos = {
   group: {file:'group',width:1840,height:1060,alt:'ステージに並んだ出演者と、タオルを掲げる神田明神ホールの観客の集合写真',caption:'神田明神ホールで、みんなと。'}
 };
 
+const magnifier = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="relay-plus" d="M10 7v6"/></svg>';
+
+function photoLink(file,alt,width,height,hero=false) {
+  const src=`/assets/relay/${file}.jpg`;
+  return `<a class="relay-photo-open" href="${src}" title="写真を拡大">
+    <img src="${src}" alt="${alt}" width="${width}" height="${height}" ${hero?'fetchpriority="high"':'loading="lazy"'}>
+    ${magnifier}<span class="sr-only">写真を拡大</span>
+  </a>`;
+}
+
 function livePhoto({file,width,height,alt,caption},{hero=false}={}) {
   const label=hero?external(photoSource,'12月22日 WHITEBURN 5より','relay-photo-source'):caption;
   return `<figure class="relay-live-photo">
-    <img src="/assets/relay/whiteburn-5-${file}.jpg" alt="${alt}" width="${width}" height="${height}" ${hero?'fetchpriority="high"':'loading="lazy"'}>
-    <figcaption><span>${label}</span><span translate="no">撮影：松谷亮志</span></figcaption>
+    ${photoLink(`whiteburn-5-${file}`,alt,width,height,hero)}
+    <figcaption><span>${label}</span><span translate="no" data-photo-credit>撮影：松谷亮志</span></figcaption>
   </figure>`;
 }
 
@@ -76,7 +86,7 @@ export function relayPage() {
       <p>あの歌声。鳴りやまない拍手。<br>会場でも、配信でも、アーカイブでも。<br>「楽しかった！」をSNSでつなごう。</p>
       <div class="relay-actions"><a class="button relay-button" href="#relay-template">感想を書いてみる</a><a class="relay-text-link" href="#examples">コピー用の見本</a></div>
     </div>
-    ${livePhoto(photos.stage,{hero:true})}
+    ${livePhoto(photos.group,{hero:true})}
   </section>
   <section class="relay-letter" id="relay-thanks" aria-labelledby="relay-letter-title">
     <div class="container relay-letter-body">
@@ -111,7 +121,7 @@ export function relayPage() {
   <div class="relay-example-grid">
     <article class="relay-example">${exampleKind('短文で、気軽に')}<h3>最初の一音で、鳥肌！</h3>${post('relay-short',['最初の一音で鳥肌。最後は手が痛くなるくらい拍手した！🙌',baton])}${copy('relay-short')}</article>
     <article class="relay-example relay-example-lilac">${exampleKind('初めてのライブ')}<h3>ひとりで来たはずが。</h3>${post('relay-first',['初めてのWHITEBURN。ひとりでドキドキしてたのに、気づけば隣の人と顔を見合わせて笑ってた。あの瞬間、来てよかったなあって思ったよ。',baton])}${copy('relay-first')}</article>
-    <article class="relay-example relay-example-photo"><figure><img src="/assets/relay/home-stream.jpg" alt="温かい飲みものとおやつ、パソコンを用意して配信を待つ部屋のイメージ" width="1200" height="800" loading="lazy"><figcaption>写真付き投稿のイメージ（AI生成）</figcaption></figure><div class="relay-example-photo-body">${exampleKind('写真＋ひとこと')}<h3>おうち組も、一緒に。</h3>${post('relay-home',['配信のおともに、熱々のココアを用意。とおまさんの歌に夢中で、気づいたらすっかり冷めてました😂 おうちでもこんなに踊れるんだ！',baton])}${copy('relay-home')}<p class="relay-photo-tip">配信のおともや帰り道の景色など、自分で撮った日常の1枚を添えてみては。</p></div></article>
+    <article class="relay-example relay-example-photo"><figure>${photoLink('home-stream','温かい飲みものとおやつ、パソコンを用意して配信を待つ部屋のイメージ',1200,800)}<figcaption>写真付き投稿のイメージ（AI生成）</figcaption></figure><div class="relay-example-photo-body">${exampleKind('写真＋ひとこと')}<h3>おうち組も、一緒に。</h3>${post('relay-home',['配信のおともに、熱々のココアを用意。とおまさんの歌に夢中で、気づいたらすっかり冷めてました😂 おうちでもこんなに踊れるんだ！',baton])}${copy('relay-home')}<p class="relay-photo-tip">配信のおともや帰り道の景色など、自分で撮った日常の1枚を添えてみては。</p></div></article>
     <article class="relay-example relay-example-long">${exampleKind('長文で、じっくり')}<h3>「楽しみ！」の、そのあと。</h3>${post('relay-long',[
       '「あの曲を生で聴くのが楽しみ！」って、リレーに書いた私。いざイントロが流れたら、うれしすぎて声が出なかった。',
       'でも、歌が始まったら、周りからも口ずさむ声が聞こえてきて。気づいたら私も一緒に歌ってた。',
@@ -181,9 +191,17 @@ export function relayPage() {
   </section>
   <section class="relay-place-section" aria-labelledby="relay-place-title"><div class="container relay-place">
     <div class="relay-place-copy"><p class="relay-kicker">この日、この場所で。</p><h2 id="relay-place-title">冬至の日に、<br>神田明神で出会った音。</h2><p class="relay-place-lead">2026年12月22日は、冬至。</p><p>一年でいちばん夜が長い日に、神田明神でとおまさんの音楽を聴けたことも、私たちにとって特別な思い出です。</p><p>神田明神の正式名称は「神田神社」。神田・日本橋・秋葉原・大手町・丸の内など、108町会の氏神様として長く親しまれてきました。</p><p>ライブが開かれたのは、神田明神文化交流館2階の「神田明神ホール」です。</p><div class="relay-place-sources">${external('https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou262.html','冬至の日付：国立天文台','relay-source-link')}${external('https://www.kandamyoujin.or.jp/profile/','神田明神について（公式）','relay-source-link')}${external('https://myoujin-hall.jp/access/','会場へのアクセス（公式）','relay-source-link')}</div></div>
-    <div class="relay-place-gallery"><figure><img src="/assets/relay/kanda-myojin-sakura.jpg" alt="桜の花と神田明神の朱色の門" width="1600" height="1200" loading="lazy"><figcaption>桜の季節の神田明神</figcaption></figure><figure><img src="/assets/relay/kanda-myojin-grounds.jpg" alt="青空の下、参拝客が行き交う神田明神の境内" width="1600" height="1200" loading="lazy"><figcaption>青空の下の神田明神</figcaption></figure></div>
+    <div class="relay-place-gallery"><figure>${photoLink('kanda-myojin-sakura','桜の花と神田明神の朱色の門',1600,1200)}<figcaption>桜の季節の神田明神</figcaption></figure><figure>${photoLink('kanda-myojin-grounds','青空の下、参拝客が行き交う神田明神の境内',1600,1200)}<figcaption>青空の下の神田明神</figcaption></figure></div>
   </div></section>
   <section class="container relay-finish"><p>ひとことから、ひとりから。</p><h2>次のバトン、どうぞ！</h2><p>あの夜、どの瞬間が忘れられない？</p><a class="button relay-button" href="#relay-template">感想を書いてみる</a><p class="relay-small">主催：TOMA推し活部<br>ファンによる自主企画です。公演・アーティスト公式の企画とは運営が異なります。</p><a class="relay-text-link" href="/schedule/">これからの予定に戻る</a></section>
+  <dialog class="relay-viewer" aria-label="写真の拡大表示">
+    <div class="relay-viewer-tools">
+      <span data-photo-label></span>
+      <button type="button" data-photo-zoom>${magnifier}<span>拡大</span><span>全体表示</span></button>
+      <button type="button" data-photo-close autofocus><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 5 14 14M19 5 5 19"/></svg>閉じる</button>
+    </div>
+    <div class="relay-viewer-frame" tabindex="0"></div>
+  </dialog>
   <p class="sr-only" role="status" aria-live="polite" data-relay-copy-status></p>
   </div>`;
 }
