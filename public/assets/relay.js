@@ -1,5 +1,4 @@
 import {translate} from './i18n.js?v=relay-20261127';
-import {eventIsCurrent} from './event-dates.js';
 
 const status=document.querySelector('[data-relay-copy-status]');
 document.querySelectorAll('[data-relay-copy]').forEach(button=>{
@@ -19,13 +18,24 @@ document.querySelectorAll('[data-relay-copy]').forEach(button=>{
     }
   });
 });
-function updatePeriod(){
-  const notice=document.querySelector('[data-relay-closed]');
-  if(notice)notice.hidden=eventIsCurrent('2026-12-22');
+
+// Keep the draft on this page. Only copy the rendered text on a button click.
+const editor=document.querySelector('[data-relay-editor]');
+if(editor){
+  const note=editor.querySelector('textarea');
+  const message=document.querySelector('[data-relay-message]');
+  const button=document.querySelector('[data-relay-copy="relay-draft"]');
+  const label=button.textContent;
+  function updateDraft(){
+    message.textContent=note.value.trim();
+    button.textContent=label;
+    status.textContent='';
+  }
+  note.addEventListener('input',updateDraft);
+  window.addEventListener('pageshow',updateDraft);
+  editor.hidden=false;
+  updateDraft();
 }
-updatePeriod();
-window.addEventListener('pageshow',updatePeriod);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)updatePeriod();});
 
 const shareButton=document.querySelector('[data-relay-share]');
 if(shareButton){
