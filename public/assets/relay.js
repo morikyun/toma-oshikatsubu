@@ -1,5 +1,54 @@
 import {translate} from './i18n.js?v=relay-20261127';
 
+// The JPEG links still work without JavaScript or native dialog support.
+const viewer=document.querySelector('.relay-viewer');
+if(viewer?.showModal){
+  const frame=viewer.querySelector('.relay-viewer-frame');
+  const label=viewer.querySelector('[data-photo-label]');
+  const close=viewer.querySelector('[data-photo-close]');
+  const zoom=viewer.querySelector('[data-photo-zoom]');
+
+  function updateZoom(){
+    if(!viewer.open)return;
+    const photo=frame.firstElementChild;
+    zoom.disabled=photo.getAttribute('width')<=frame.clientWidth&&photo.getAttribute('height')<=frame.clientHeight;
+    if(zoom.disabled)viewer.classList.remove('is-zoomed');
+  }
+  window.addEventListener('resize',updateZoom);
+
+  function toggleZoom(x=.5,y=.5){
+    if(zoom.disabled)return;
+    if(viewer.classList.toggle('is-zoomed')){
+      // Keep the chosen face or detail in view at the photo's original size.
+      frame.scrollLeft=x*frame.scrollWidth-frame.clientWidth/2;
+      frame.scrollTop=y*frame.scrollHeight-frame.clientHeight/2;
+    }
+  }
+
+  document.querySelectorAll('.relay-photo-open').forEach(link=>{
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click',event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      const caption=link.closest('figure').querySelector('figcaption');
+      label.textContent=(caption.querySelector('[data-photo-credit]')||caption).textContent;
+      const photo=link.querySelector('img').cloneNode();
+      photo.loading='eager';
+      frame.replaceChildren(photo);
+      viewer.classList.remove('is-zoomed');
+      viewer.showModal();
+      updateZoom();
+    });
+  });
+  zoom.addEventListener('click',()=>toggleZoom());
+  close.addEventListener('click',()=>viewer.close());
+  viewer.addEventListener('click',event=>{
+    const target=event.target;
+    if(target===viewer||target===frame)viewer.close();
+    else if(target.tagName==='IMG')toggleZoom(event.offsetX/target.width,event.offsetY/target.height);
+  });
+}
+
 const status=document.querySelector('[data-relay-copy-status]');
 document.querySelectorAll('[data-relay-copy]').forEach(button=>{
   const target=document.getElementById(button.dataset.relayCopy);
