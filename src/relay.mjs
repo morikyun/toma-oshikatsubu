@@ -182,7 +182,7 @@ export function relayPage() {
       <div><p class="relay-kicker" translate="no">WHITEBURN 5 · 2026.12.22</p><h2 id="relay-digest-title">写真で振り返る、あの夜。</h2></div>
       ${external(photoSource,'公式スタッフブログで見る','relay-text-link')}
     </div>
-    <div class="relay-photo-grid">
+    <div class="relay-photo-grid" data-photo-gallery>
       ${livePhoto(photos.backstage)}
       ${livePhoto(photos.stage)}
       ${livePhoto(photos.vocal)}
@@ -191,7 +191,7 @@ export function relayPage() {
   </section>
   <section class="relay-place-section" aria-labelledby="relay-place-title"><div class="container relay-place">
     <div class="relay-place-copy"><p class="relay-kicker">この日、この場所で。</p><h2 id="relay-place-title">冬至の日に、<br>神田明神で出会った音。</h2><p class="relay-place-lead">2026年12月22日は、冬至。</p><p>一年でいちばん夜が長い日に、神田明神でとおまさんの音楽を聴けたことも、私たちにとって特別な思い出です。</p><p>神田明神の正式名称は「神田神社」。神田・日本橋・秋葉原・大手町・丸の内など、108町会の氏神様として長く親しまれてきました。</p><p>ライブが開かれたのは、神田明神文化交流館2階の「神田明神ホール」です。</p><div class="relay-place-sources">${external('https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou262.html','冬至の日付：国立天文台','relay-source-link')}${external('https://www.kandamyoujin.or.jp/profile/','神田明神について（公式）','relay-source-link')}${external('https://myoujin-hall.jp/access/','会場へのアクセス（公式）','relay-source-link')}</div></div>
-    <div class="relay-place-gallery"><figure>${photoLink('kanda-myojin-sakura','桜の花と神田明神の朱色の門',1600,1200)}<figcaption>桜の季節の神田明神</figcaption></figure><figure>${photoLink('kanda-myojin-grounds','青空の下、参拝客が行き交う神田明神の境内',1600,1200)}<figcaption>青空の下の神田明神</figcaption></figure></div>
+    <div class="relay-place-gallery" data-photo-gallery><figure>${photoLink('kanda-myojin-sakura','桜の花と神田明神の朱色の門',1600,1200)}<figcaption>桜の季節の神田明神</figcaption></figure><figure>${photoLink('kanda-myojin-grounds','青空の下、参拝客が行き交う神田明神の境内',1600,1200)}<figcaption>青空の下の神田明神</figcaption></figure></div>
   </div></section>
   <section class="container relay-finish"><p>ひとことから、ひとりから。</p><h2>次のバトン、どうぞ！</h2><p>あの夜、どの瞬間が忘れられない？</p><a class="button relay-button" href="#relay-template">感想を書いてみる</a><p class="relay-small">主催：TOMA推し活部<br>ファンによる自主企画です。公演・アーティスト公式の企画とは運営が異なります。</p><a class="relay-text-link" href="/schedule/">これからの予定に戻る</a></section>
   <dialog class="relay-viewer" aria-label="写真の拡大表示">
@@ -201,6 +201,11 @@ export function relayPage() {
       <button type="button" data-photo-close autofocus><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 5 14 14M19 5 5 19"/></svg>閉じる</button>
     </div>
     <div class="relay-viewer-frame" tabindex="0"></div>
+    <div class="relay-viewer-nav" hidden>
+      <button type="button" data-photo-prev aria-label="前の写真"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <span class="relay-viewer-count" role="status" aria-atomic="true"><span data-photo-position></span><span class="sr-only" data-photo-description></span></span>
+      <button type="button" data-photo-next aria-label="次の写真"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
   </dialog>
   <p class="sr-only" role="status" aria-live="polite" data-relay-copy-status></p>
   </div>`;

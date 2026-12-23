@@ -1444,7 +1444,9 @@
     "text_965f6feac4c1": "相片檢視器",
     "text_da39c794fbce": "放大",
     "text_b786b491243b": "顯示全圖",
-    "text_f6c244f98893": "關閉"
+    "text_f6c244f98893": "關閉",
+    "text_e53ebe3cc2d9": "上一張相片",
+    "text_589eec971784": "下一張相片"
   },
   "runtime": {
     "external": "（外部網站，在新分頁中開啟）",

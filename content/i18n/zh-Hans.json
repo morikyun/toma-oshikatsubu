@@ -1444,7 +1444,9 @@
     "text_965f6feac4c1": "照片查看器",
     "text_da39c794fbce": "放大",
     "text_b786b491243b": "查看全图",
-    "text_f6c244f98893": "关闭"
+    "text_f6c244f98893": "关闭",
+    "text_e53ebe3cc2d9": "上一张照片",
+    "text_589eec971784": "下一张照片"
   },
   "runtime": {
     "external": "（外部网站，在新标签页中打开）",

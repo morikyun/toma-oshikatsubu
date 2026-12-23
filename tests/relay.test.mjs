@@ -77,6 +77,54 @@ test('every relay photo links to its full image and shares one accessible viewer
  assert.match(html,/<dialog class="relay-viewer" aria-label="[^"]+">/);
  assert.match(html,/<button [^>]*data-photo-zoom/);
  assert.match(html,/<button [^>]*data-photo-close autofocus/);
+ assert.match(html,/<button [^>]*data-photo-prev aria-label="前の写真"/);
+ assert.match(html,/<button [^>]*data-photo-next aria-label="次の写真"/);
+ assert.equal(html.match(/ data-photo-gallery/g).length,2);
+});
+
+test('relay photo arrows and swipes stay within the gallery and preserve zoom gestures',async()=>{
+ const source=(await readFile(new URL('../public/assets/relay.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
+ const element=(props={})=>({addEventListener(type,handler){this[type]=handler;},...props});
+ const prev=element(),next=element(),zoom=element(),label={},position={},description={};
+ const nav=element({querySelector:key=>({'[data-photo-prev]':prev,'[data-photo-next]':next,
+  '[data-photo-position]':position,'[data-photo-description]':description})[key]});
+ const frame=element({clientWidth:375,clientHeight:688,replaceChildren(image){this.firstElementChild=image;},
+  contains:node=>node===frame||node===frame.firstElementChild,setPointerCapture(){}});
+ let zoomed=false;
+ const viewer=element({showModal(){this.open=true;},close(){this.open=false;},
+  classList:{toggle:()=>zoomed=!zoomed,contains:()=>zoomed,remove:()=>{zoomed=false;}},
+  querySelector:key=>({'.relay-viewer-frame':frame,'.relay-viewer-nav':nav,'[data-photo-label]':label,
+    '[data-photo-zoom]':zoom,'[data-photo-close]':element()})[key]});
+ const photo=href=>element({href,setAttribute(){},
+  closest:()=>({querySelector:()=>({textContent:href,querySelector:()=>null})}),
+  querySelector:()=>({cloneNode:()=>({alt:href,tagName:'IMG',getAttribute:()=>1600})})});
+ const hero=photo('group'),single=photo('example');
+ const live=['backstage','stage','vocal','group'].map(photo),shrine=['gate','grounds'].map(photo);
+ const galleries=[live,shrine].map(links=>({querySelectorAll:()=>links}));
+ const document={querySelector:key=>key==='.relay-viewer'?viewer:null,
+  querySelectorAll:key=>({'[data-photo-gallery]':galleries,'.relay-photo-open':[hero,single,...live,...shrine]})[key]||[]};
+ vm.runInNewContext(source,{document,window:element()});
+ const click={preventDefault(){}};
+ const check=(name,count)=>assert.deepEqual([viewer.open,frame.firstElementChild.alt,description.textContent,position.textContent],[true,name,name,count]);
+ const down={pointerId:1,pointerType:'touch',target:frame,isPrimary:true,button:0,clientX:180,clientY:240};
+ function swipe(dx,dy=0){
+  frame.pointerdown(down);
+  frame.pointerup({...down,clientX:180+dx,clientY:240+dy});
+ }
+ hero.click(click);check('group','4 / 4');
+ next.click();check('backstage','1 / 4');
+ prev.click();check('group','4 / 4');
+ viewer.keydown({...click,key:'ArrowLeft'});check('vocal','3 / 4');
+ viewer.keydown({...click,key:'ArrowRight'});check('group','4 / 4');
+ swipe(-90,8);viewer.click({target:frame});check('backstage','1 / 4');
+ swipe(100);check('group','4 / 4');
+ swipe(20);swipe(-60,120);check('group','4 / 4');
+ frame.pointerdown(down);frame.pointercancel();frame.pointerup({...down,clientX:80});check('group','4 / 4');
+ zoom.click();swipe(-120);check('group','4 / 4');assert.ok(zoomed);
+ prev.click();check('vocal','3 / 4');assert.ok(!zoomed);
+ viewer.close();shrine[0].click(click);swipe(-80);check('grounds','2 / 2');assert.equal(label.textContent,'grounds');
+ viewer.close();single.click(click);assert.ok(nav.hidden);
+ swipe(100);viewer.keydown({...click,key:'ArrowRight'});check('example','1 / 1');
 });
 
 test('relay examples are labeled, copy targets are unique, and the confirmed group is linked',()=>{
