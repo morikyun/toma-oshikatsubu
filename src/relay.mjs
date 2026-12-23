@@ -11,10 +11,33 @@ const tags = ['#TOMA楽しかったリレー','#WHITEBURN5','#總水とおま','
 const relayUrl = `https://toma-oshikatsubu.pages.dev${RELAY_PATH}`;
 const postFooter = `<p class="relay-tags" translate="no">${tags}</p><p class="relay-post-guide">みんなの感想をつなぐ「TOMA楽しかったリレー」<br>参加方法はこちら👇<br><span translate="no">${relayUrl}</span></p>`;
 const external = (href,label,cls='button',category='') => `<a${category ? ` data-analytics-category="${category}"` : ''} class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${label}<span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
-const copy = id => `<button type="button" class="relay-copy" data-relay-copy="${id}" hidden>この文をコピー</button>`;
+const copy = (id,label='この例文をコピー') => `<button type="button" class="relay-copy" data-relay-copy="${id}" hidden>${label}</button>`;
+const exampleKind = kind => `<p class="relay-example-kind"><span>コピー用</span>${kind}</p>`;
 const post = (id,paragraphs) => `<div class="relay-post-text" id="${id}">${paragraphs.map(p=>`<p>${p}</p>`).join('')}${postFooter}</div>`;
 const baton = '次のバトン、どうぞ！ どの瞬間が忘れられない？';
 const photoCaption = () => `<figcaption><a href="${photoSource}" target="_blank" rel="noopener noreferrer">WHITEBURN 3のライブより<span class="sr-only">（公式スタッフブログ・新しいタブ）</span></a><span translate="no">撮影：松谷亮志</span></figcaption>`;
+
+function relayComposer({afterExamples=false}={}) {
+  const suffix=afterExamples?'-after-examples':'';
+  const noteId='relay-note'+suffix;
+  const draftId='relay-draft'+suffix;
+  return `<section class="container relay-template${afterExamples?' relay-template-mobile':''}" id="relay-template${suffix}" aria-labelledby="template-title${suffix}" data-relay-composer>
+    <div>
+      <p class="relay-kicker">${afterExamples?'見本を参考に、ここからも書けます。':'ひとことから、どうぞ。'}</p>
+      <h2 id="template-title${suffix}">感想を投稿文にしよう。</h2>
+      <p>できた投稿文をコピーして、ご自身のSNSやブログに貼り付けて投稿してください。</p>
+      <div data-relay-editor hidden>
+        <label for="${noteId}">あなたの「楽しかった！」</label>
+        <textarea id="${noteId}" rows="4" placeholder="例）あの曲が始まった瞬間、涙が出た！" aria-describedby="${noteId}-help"></textarea>
+        <p id="${noteId}-help" class="relay-note-help">${afterExamples?'上の入力欄と同じ下書きです。 ':''}このサイトに感想は掲載されません。</p>
+      </div>
+    </div>
+    <div class="relay-template-paper">
+      ${post(draftId,['12/22 WHITEBURN 5、楽しかった！🙌<span data-relay-message></span>',baton])}
+      ${copy(draftId,'投稿文をコピー')}
+    </div>
+  </section>`;
+}
 
 export function relayEntrance() {
   return `<section class="container relay-entrance" id="fan-projects" aria-labelledby="relay-entrance-title">
@@ -38,7 +61,7 @@ export function relayPage() {
       <p class="relay-project"><span>總水とおまの音楽プロジェクト</span> <span>超次元トリッパー☆イシュタール</span></p>
       <p class="relay-question">あの夜、どの瞬間が忘れられない？</p>
       <p>あの歌声。鳴りやまない拍手。<br>会場でも、配信でも、アーカイブでも。<br>「楽しかった！」をSNSでつなごう。</p>
-      <div class="relay-actions"><a class="button relay-button" href="#relay-template">感想を書いてみる</a><a class="relay-text-link" href="#examples">投稿例を見る</a></div>
+      <div class="relay-actions"><a class="button relay-button" href="#relay-template">感想を書いてみる</a><a class="relay-text-link" href="#examples">コピー用の見本</a></div>
     </div>
     <figure class="relay-live-photo"><img src="/assets/relay/whiteburn-3-performance.png" alt="二人の出演者が並ぶ、色鮮やかな照明のライブステージ" width="800" height="533" fetchpriority="high">${photoCaption()}</figure>
   </section>
@@ -57,7 +80,7 @@ export function relayPage() {
     </div>
   </section>
   <nav class="container relay-jumps" aria-label="リレーのページ内メニュー">
-    <a href="#how-to">参加方法</a><a href="#relay-template">投稿文を作る</a><a href="#examples">投稿例</a><a href="#gather">Facebookグループ</a>
+    <a href="#how-to">参加方法</a><a href="#relay-template">投稿文を作る</a><a href="#examples">コピー用の見本</a><a href="#gather">Facebookグループ</a>
     <a href="#relay-setlist">セットリスト</a><a href="#relay-talks">対談動画</a><a href="#relay-stream">12/16の公式配信</a><a href="#relay-digest">過去のライブ映像</a>
   </nav>
   <section class="container relay-section" id="how-to"><div class="relay-heading"><p class="relay-kicker">HOW TO JOIN</p><h2>バトンは、誰でも受け取れます。</h2><p>今回からの参加も大歓迎。誰かに指名されたり、次の人を指名したりする必要はありません。</p></div><ol class="relay-steps">
@@ -65,36 +88,27 @@ export function relayPage() {
     <li><span class="relay-step-icon" aria-hidden="true">✎</span><h3>いつもの場所に投稿。</h3><p><strong translate="no">#TOMA楽しかったリレー</strong> を添えて、いつものSNSやブログへ。下の投稿文も使えます。</p></li>
     <li><span class="relay-step-icon" aria-hidden="true">✦</span><h3>「私も！」で、つなぐ。</h3><p>みんなの感想を見かけたら、コメントをひとつ。誰かの投稿に「私も！」と返すだけでも参加できます。</p></li>
   </ol></section>
-  <section class="container relay-template" id="relay-template" aria-labelledby="template-title">
-    <div>
-      <p class="relay-kicker">ひとことから、どうぞ。</p>
-      <h2 id="template-title">感想を投稿文にしよう。</h2>
-      <div data-relay-editor hidden>
-        <label for="relay-note">あなたの「楽しかった！」</label>
-        <textarea id="relay-note" rows="4" placeholder="例）あの曲が始まった瞬間、涙が出た！" aria-describedby="relay-note-help"></textarea>
-        <p id="relay-note-help">入力した感想はこのページの投稿文に反映されます。自動で投稿されることはありません。</p>
-      </div>
-      <p>投稿文をコピーして、いつものSNSに貼り付けてください。文章の長さも、語り口も自由です。</p>
+  ${relayComposer()}
+  <section class="container relay-section" id="examples" aria-labelledby="relay-examples-title">
+    <div class="relay-heading">
+      <h2 id="relay-examples-title">コピーして使える感想の見本</h2>
+      <p>好きな例文をコピーして、<strong>ご自身のSNSやブログに貼り付けてください。</strong><br>自分の言葉に書き換えたら、投稿しましょう！</p>
+      <p class="relay-example-note">以下は投稿・返信の見本です。実際の参加者の投稿ではありません。</p>
     </div>
-    <div class="relay-template-paper">
-      ${post('relay-draft',['12/22 WHITEBURN 5、楽しかった！🙌<span data-relay-message></span>',baton])}
-      ${copy('relay-draft')}
-    </div>
-  </section>
-  <section class="container relay-section" id="examples"><div class="relay-heading"><p class="relay-kicker">FIND YOUR WORDS</p><h2>あなたらしい、つなぎ方。</h2><p>短くても、長くても。写真があっても、なくても。</p><p class="relay-example-note">以下はすべて投稿・返信の見本です。実際の参加者の投稿ではありません。気に入った表現を、あなたの気持ちに合わせて変えてください。</p></div>
   <div class="relay-example-grid">
-    <article class="relay-example"><p class="relay-example-kind">短文で、気軽に</p><h3>最初の一音で、鳥肌！</h3>${post('relay-short',['最初の一音で鳥肌。最後は手が痛くなるくらい拍手した！🙌',baton])}${copy('relay-short')}</article>
-    <article class="relay-example relay-example-lilac"><p class="relay-example-kind">初めてのライブ</p><h3>ひとりで来たはずが。</h3>${post('relay-first',['初めてのWHITEBURN。ひとりでドキドキしてたのに、気づけば隣の人と顔を見合わせて笑ってた。あの瞬間、来てよかったなあって思ったよ。',baton])}${copy('relay-first')}</article>
-    <article class="relay-example relay-example-photo"><figure><img src="/assets/relay/home-stream.jpg" alt="温かい飲みものとおやつ、パソコンを用意して配信を待つ部屋のイメージ" width="1200" height="800" loading="lazy"><figcaption>写真付き投稿のイメージ（AI生成）</figcaption></figure><div class="relay-example-photo-body"><p class="relay-example-kind">写真＋ひとこと</p><h3>おうち組も、一緒に。</h3>${post('relay-home',['配信のおともに、熱々のココアを用意。とおまさんの歌に夢中で、気づいたらすっかり冷めてました😂 おうちでもこんなに踊れるんだ！',baton])}${copy('relay-home')}<p class="relay-photo-tip">配信のおともや帰り道の景色など、自分で撮った日常の1枚を添えてみては。</p></div></article>
-    <article class="relay-example relay-example-long"><p class="relay-example-kind">長文で、じっくり</p><h3>「楽しみ！」の、そのあと。</h3>${post('relay-long',[
+    <article class="relay-example">${exampleKind('短文で、気軽に')}<h3>最初の一音で、鳥肌！</h3>${post('relay-short',['最初の一音で鳥肌。最後は手が痛くなるくらい拍手した！🙌',baton])}${copy('relay-short')}</article>
+    <article class="relay-example relay-example-lilac">${exampleKind('初めてのライブ')}<h3>ひとりで来たはずが。</h3>${post('relay-first',['初めてのWHITEBURN。ひとりでドキドキしてたのに、気づけば隣の人と顔を見合わせて笑ってた。あの瞬間、来てよかったなあって思ったよ。',baton])}${copy('relay-first')}</article>
+    <article class="relay-example relay-example-photo"><figure><img src="/assets/relay/home-stream.jpg" alt="温かい飲みものとおやつ、パソコンを用意して配信を待つ部屋のイメージ" width="1200" height="800" loading="lazy"><figcaption>写真付き投稿のイメージ（AI生成）</figcaption></figure><div class="relay-example-photo-body">${exampleKind('写真＋ひとこと')}<h3>おうち組も、一緒に。</h3>${post('relay-home',['配信のおともに、熱々のココアを用意。とおまさんの歌に夢中で、気づいたらすっかり冷めてました😂 おうちでもこんなに踊れるんだ！',baton])}${copy('relay-home')}<p class="relay-photo-tip">配信のおともや帰り道の景色など、自分で撮った日常の1枚を添えてみては。</p></div></article>
+    <article class="relay-example relay-example-long">${exampleKind('長文で、じっくり')}<h3>「楽しみ！」の、そのあと。</h3>${post('relay-long',[
       '「あの曲を生で聴くのが楽しみ！」って、リレーに書いた私。いざイントロが流れたら、うれしすぎて声が出なかった。',
       'でも、歌が始まったら、周りからも口ずさむ声が聞こえてきて。気づいたら私も一緒に歌ってた。',
       '帰りの電車で、開演前に書いた自分の投稿を読み返しました。あの日の私に教えてあげたい。想像してたより、ずっとずっと楽しかったよ！',
       baton
     ])}${copy('relay-long')}</article>
-    <article class="relay-example relay-example-sage"><p class="relay-example-kind">アーカイブで発見</p><h3>もう一回、ここだけ！</h3>${post('relay-curious',['アーカイブで見返したら、あの曲の途中でメンバーが目を合わせて笑ってた！ そこだけ何度も巻き戻して、私までにやにや。',baton])}${copy('relay-curious')}</article>
-    <article class="relay-example"><p class="relay-example-kind">ありがとうを伝える</p><h3>帰り道までが、ライブ。</h3>${post('relay-scenery',['「どの曲がよかった？」って話しながら歩いたら、駅まであっという間。誘ってくれてありがとう。次も一緒に行こうね！',baton])}${copy('relay-scenery')}</article>
+    <article class="relay-example relay-example-sage">${exampleKind('アーカイブで発見')}<h3>もう一回、ここだけ！</h3>${post('relay-curious',['アーカイブで見返したら、あの曲の途中でメンバーが目を合わせて笑ってた！ そこだけ何度も巻き戻して、私までにやにや。',baton])}${copy('relay-curious')}</article>
+    <article class="relay-example">${exampleKind('ありがとうを伝える')}<h3>帰り道までが、ライブ。</h3>${post('relay-scenery',['「どの曲がよかった？」って話しながら歩いたら、駅まであっという間。誘ってくれてありがとう。次も一緒に行こうね！',baton])}${copy('relay-scenery')}</article>
   </div><p class="relay-care">写真は、ご自身で撮ったものや掲載してよいものを。チケットのQRコード・住所などが写り込まないよう、投稿前にひと目確認してください。</p></section>
+  ${relayComposer({afterExamples:true})}
   <section class="relay-thanks"><div class="container relay-thanks-grid">
     <div><p class="relay-kicker">PASS IT WITH THANKS</p><h2>「つないでくれて、<br>ありがとう。」</h2>
       <p>同じ曲で心が動いた人に、あの瞬間の気持ちを返してみませんか。</p>
@@ -102,9 +116,9 @@ export function relayPage() {
     </div>
     <div class="relay-conversation">
       <div class="relay-conversation-post"><small>投稿の見本</small><p>最初の一音で鳥肌。最後は手が痛くなるくらい拍手した！🙌</p></div>
-      <div class="relay-reply"><span aria-hidden="true">♡</span><div><p id="relay-thanks-one">つないでくれてありがとう🙌 私もあの一音で鳥肌が立ったよ！</p>${copy('relay-thanks-one')}</div></div>
-      <div class="relay-reply"><span aria-hidden="true">✦</span><div><p id="relay-thanks-two">読んでたら、あの拍手がまた聞こえてきた気がする。ありがとう！</p>${copy('relay-thanks-two')}</div></div>
-      <div class="relay-reply"><span aria-hidden="true">♫</span><div><p id="relay-thanks-three">おうち組も拍手してたよ！ バトン受け取った。私も書いてみるね。</p>${copy('relay-thanks-three')}</div></div>
+      <div class="relay-reply"><span aria-hidden="true">♡</span><div><p id="relay-thanks-one">つないでくれてありがとう🙌 私もあの一音で鳥肌が立ったよ！</p>${copy('relay-thanks-one','返信例をコピー')}</div></div>
+      <div class="relay-reply"><span aria-hidden="true">✦</span><div><p id="relay-thanks-two">読んでたら、あの拍手がまた聞こえてきた気がする。ありがとう！</p>${copy('relay-thanks-two','返信例をコピー')}</div></div>
+      <div class="relay-reply"><span aria-hidden="true">♫</span><div><p id="relay-thanks-three">おうち組も拍手してたよ！ バトン受け取った。私も書いてみるね。</p>${copy('relay-thanks-three','返信例をコピー')}</div></div>
     </div>
   </div></section>
   <section class="container relay-section relay-gather" id="gather"><div>
