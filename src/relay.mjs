@@ -4,7 +4,7 @@ export const RELAY_START = '2026-12-04';
 export const RELAY_DAY = '2026-12-22';
 export const RELAY_PATH = '/schedule/toma-relay/';
 export const RELAY_GROUP = 'https://www.facebook.com/groups/535284548917832';
-const photoSource = 'https://ameblo.jp/tomastaff/entry-12976041992.html';
+const photoSource = 'https://ameblo.jp/tomastaff/entry-12988297800.html';
 const setlist = 'https://www.youtube.com/playlist?list=PLevU-_lUN2oY';
 const setlistCreator = 'https://www.youtube.com/@hitakami2222';
 const tags = ['#TOMA楽しかったリレー','#WHITEBURN5','#總水とおま','#神田明神'].map(tag=>`<span>${tag}</span>`).join(' ');
@@ -15,7 +15,20 @@ const copy = (id,label='この例文をコピー') => `<button type="button" cla
 const exampleKind = kind => `<p class="relay-example-kind"><span>コピー用</span>${kind}</p>`;
 const post = (id,paragraphs) => `<div class="relay-post-text" id="${id}">${paragraphs.map(p=>`<p>${p}</p>`).join('')}${postFooter}</div>`;
 const baton = '次のバトン、どうぞ！ どの瞬間が忘れられない？';
-const photoCaption = () => `<figcaption><a href="${photoSource}" target="_blank" rel="noopener noreferrer">WHITEBURN 3のライブより<span class="sr-only">（公式スタッフブログ・新しいタブ）</span></a><span translate="no">撮影：松谷亮志</span></figcaption>`;
+const photos = {
+  backstage: {file:'backstage',width:2000,height:1333,alt:'白い廊下に集まって笑顔を見せる出演者8人',caption:'舞台裏での一枚'},
+  stage: {file:'stage',width:2000,height:1333,alt:'青い照明の下で演奏するメンバーと、客席で揺れる色とりどりのペンライト',caption:'客席を彩るペンライト'},
+  vocal: {file:'vocal',width:2000,height:1333,alt:'紫の光の中、赤いスカートをまといマイクを手に歌う總水とおまさん',caption:'とおまさんの歌声'},
+  group: {file:'group',width:1840,height:1060,alt:'ステージに並んだ出演者と、タオルを掲げる神田明神ホールの観客の集合写真',caption:'神田明神ホールで、みんなと。'}
+};
+
+function livePhoto({file,width,height,alt,caption},{hero=false}={}) {
+  const label=hero?external(photoSource,'12月22日 WHITEBURN 5より','relay-photo-source'):caption;
+  return `<figure class="relay-live-photo">
+    <img src="/assets/relay/whiteburn-5-${file}.jpg" alt="${alt}" width="${width}" height="${height}" ${hero?'fetchpriority="high"':'loading="lazy"'}>
+    <figcaption><span>${label}</span><span translate="no">撮影：松谷亮志</span></figcaption>
+  </figure>`;
+}
 
 function relayComposer({afterExamples=false}={}) {
   const suffix=afterExamples?'-after-examples':'';
@@ -63,7 +76,7 @@ export function relayPage() {
       <p>あの歌声。鳴りやまない拍手。<br>会場でも、配信でも、アーカイブでも。<br>「楽しかった！」をSNSでつなごう。</p>
       <div class="relay-actions"><a class="button relay-button" href="#relay-template">感想を書いてみる</a><a class="relay-text-link" href="#examples">コピー用の見本</a></div>
     </div>
-    <figure class="relay-live-photo"><img src="/assets/relay/whiteburn-3-performance.png" alt="二人の出演者が並ぶ、色鮮やかな照明のライブステージ" width="800" height="533" fetchpriority="high">${photoCaption()}</figure>
+    ${livePhoto(photos.stage,{hero:true})}
   </section>
   <section class="relay-letter" id="relay-thanks" aria-labelledby="relay-letter-title">
     <div class="container relay-letter-body">
@@ -81,7 +94,7 @@ export function relayPage() {
   </section>
   <nav class="container relay-jumps" aria-label="リレーのページ内メニュー">
     <a href="#how-to">参加方法</a><a href="#relay-template">投稿文を作る</a><a href="#examples">コピー用の見本</a><a href="#gather">Facebookグループ</a>
-    <a href="#relay-setlist">セットリスト</a><a href="#relay-talks">対談動画</a><a href="#relay-stream">12/16の公式配信</a><a href="#relay-digest">過去のライブ映像</a>
+    <a href="#relay-setlist">セットリスト</a><a href="#relay-talks">対談動画</a><a href="#relay-stream">12/16の公式配信</a><a href="#relay-digest">ライブ写真</a>
   </nav>
   <section class="container relay-section" id="how-to"><div class="relay-heading"><p class="relay-kicker">HOW TO JOIN</p><h2>バトンは、誰でも受け取れます。</h2><p>今回からの参加も大歓迎。誰かに指名されたり、次の人を指名したりする必要はありません。</p></div><ol class="relay-steps">
     <li><span class="relay-step-icon" aria-hidden="true">♡</span><h3>ひとつ、思い出してみる。</h3><p>帰り道に口ずさんだ曲は？ もう一度見たい場面は？ 「最高だった！」のひとことでも大丈夫。</p></li>
@@ -154,9 +167,17 @@ export function relayPage() {
     </div>
     <div class="relay-stream-video"><div class="youtube-player"><iframe translate="no" src="https://www.youtube-nocookie.com/embed/yBVoN2AkfwU?autoplay=0&amp;playsinline=1" title="12月22日「WHITEBURN5」暁の出航に祝杯を！" width="560" height="315" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="relay-video-title" translate="no">12月22日「WHITEBURN5」暁の出航に祝杯を！</p><a class="relay-text-link" href="#relay-stream">この配信案内へのリンク</a></div>
   </section>
-  <section class="container relay-section relay-live-preview" id="relay-digest" aria-labelledby="relay-digest-title">
-    <div class="relay-heading"><p class="relay-kicker">これまでのWHITEBURN</p><h2 id="relay-digest-title">映像と写真で振り返る。</h2><p>WHITEBURN 4の公式ダイジェストと、WHITEBURN 3のライブ写真。</p></div>
-    <div class="relay-media-grid"><div class="relay-digest-video"><div class="youtube-player"><iframe translate="no" src="https://www.youtube-nocookie.com/embed/tKrLZ7mfVF8?autoplay=0&amp;playsinline=1" title="TOMA LIVE「WHITEBURN」④　Digest" width="560" height="315" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="relay-video-title" translate="no">TOMA LIVE「WHITEBURN」④　Digest</p>${external('https://www.youtube.com/watch?v=tKrLZ7mfVF8','YouTubeでダイジェストを見る','relay-text-link','official_youtube')}</div><figure class="relay-live-photo"><img src="/assets/relay/whiteburn-3-stage.png" alt="赤い照明のライブステージと、手を上げる観客のシルエット" width="800" height="533" loading="lazy">${photoCaption()}</figure></div>
+  <section class="container relay-section relay-gallery" id="relay-digest" aria-labelledby="relay-digest-title">
+    <div class="relay-heading">
+      <div><p class="relay-kicker" translate="no">WHITEBURN 5 · 2026.12.22</p><h2 id="relay-digest-title">写真で振り返る、あの夜。</h2></div>
+      ${external(photoSource,'公式スタッフブログで見る','relay-text-link')}
+    </div>
+    <div class="relay-photo-grid">
+      ${livePhoto(photos.backstage)}
+      ${livePhoto(photos.stage)}
+      ${livePhoto(photos.vocal)}
+      ${livePhoto(photos.group)}
+    </div>
   </section>
   <section class="relay-place-section" aria-labelledby="relay-place-title"><div class="container relay-place">
     <div class="relay-place-copy"><p class="relay-kicker">この日、この場所で。</p><h2 id="relay-place-title">冬至の日に、<br>神田明神で出会った音。</h2><p class="relay-place-lead">2026年12月22日は、冬至。</p><p>一年でいちばん夜が長い日に、神田明神でとおまさんの音楽を聴けたことも、私たちにとって特別な思い出です。</p><p>神田明神の正式名称は「神田神社」。神田・日本橋・秋葉原・大手町・丸の内など、108町会の氏神様として長く親しまれてきました。</p><p>ライブが開かれたのは、神田明神文化交流館2階の「神田明神ホール」です。</p><div class="relay-place-sources">${external('https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou262.html','冬至の日付：国立天文台','relay-source-link')}${external('https://www.kandamyoujin.or.jp/profile/','神田明神について（公式）','relay-source-link')}${external('https://myoujin-hall.jp/access/','会場へのアクセス（公式）','relay-source-link')}</div></div>
