@@ -10,7 +10,7 @@ const searchTitles = {
   schedule: '總水とおまのライブ・配信予定',
   club: '總水とおまの非公式ファンコミュニティ・入部案内',
   tomabox: '總水とおま公式ファンクラブ TOMA BOXの紹介',
-  'schedule/toma-relay': '總水とおま WHITEBURN 5へ｜TOMA楽しみリレー'
+  'schedule/toma-relay': 'TOMA楽しかったリレー｜總水とおま WHITEBURN 5の感想をつなごう'
 };
 
 export const searchPageTitle = (key, title, siteName) => `${searchTitles[key] || title}｜${siteName}`;

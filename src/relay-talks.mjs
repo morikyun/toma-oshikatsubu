@@ -14,12 +14,12 @@ const talks = [
   {
     id: 'sdBXp4BSVK4',
     theme: 'ステージの裏側をのぞく',
-    heading: '衣装も、ヘアメイクも、楽しみに。',
+    heading: '衣装とヘアメイクの舞台裏。',
     host: 'おおいしきみえ × 總水とおま',
     channel: 'おおいしきみえ「мαйια ΤαΙΚ」',
     title: '【大公開】總水とおまの美の秘密！18cmヒールの裏側から驚きのヘアメイク技術まで',
     duration: '約28分',
-    description: '衣装の工夫や18cmヒール、ヘアメイク、ステージを支える人たちのこと。おおいしきみえさんとの会話から、当日に注目したいところが増えていきます。',
+    description: '衣装の工夫や18cmヒール、ヘアメイク、ステージを支える人たちのこと。おおいしきみえさんと、ステージの裏側を語ります。',
   },
   {
     id: 'SYbjVdHorok',
@@ -39,7 +39,7 @@ const talks = [
     channel: '黒川宇宙研究所',
     title: '【頑張ってきたから!?】強力な宇宙の推し活！新時代の脳へ！ついに１２月２２日に才能開花！',
     duration: '約41分',
-    description: '黒川宇宙研究所で、新曲の歌詞に込めた想いや、神田明神でライブを開くことについて語る対談。みんなで一緒につくるライブを、どんな気持ちで迎えたいか考えるきっかけに。',
+    description: '黒川宇宙研究所で、新曲の歌詞に込めた想いや、神田明神でライブを開くことについて語る対談。',
   },
   {
     id: 'BF1RkH7axSI',
@@ -80,8 +80,8 @@ export function relayTalks({pickup=false,now=Date.now()}={}) {
   return `<section class="container relay-section relay-talks${pickup?' relay-pickup':''}" id="relay-talks"${pickup?' data-event-date="2026-12-22" hidden':''} aria-labelledby="relay-talks-title">
     <div class="relay-heading">
       <p class="relay-kicker">${pickup?'PICK UP · 12/22のライブに向けて':'音の次は、とおまさんの言葉から。'}</p>
-      <h2 id="relay-talks-title">${pickup?`總水とおまさん出演の、${talks.length}つの対談。`:'話を聞くと、<br>ライブがもっと楽しみに。'}</h2>
-      <p>ファンのYouTubeに、とおまさんがゲスト出演。<br>ライブの背景や舞台裏を知ると、当日に出会う音や景色も、少し違って感じられるかもしれません。</p>
+      <h2 id="relay-talks-title">${pickup?`總水とおまさん出演の、${talks.length}つの対談。`:'あのステージの裏側を、対談で。'}</h2>
+      <p>ファンのYouTubeに、とおまさんがゲスト出演。<br>ライブに込めた想いを、とおまさんの言葉で聞いてみませんか。</p>
       <p class="relay-talk-choice">ツアーの歩みや舞台裏、新曲、冬至、イシュタールとの出会い、そして音楽の原点。気になる1本から、どうぞ。</p>
       <div class="relay-talk-share">
         <a class="relay-text-link" href="https://www.youtube.com/playlist?list=PLOvdTKaDamrs" target="_blank" rel="noopener noreferrer">YouTube再生リスト（対談${talks.length}本＋当日の楽しみ方）<span class="sr-only">（外部サイト・新しいタブ）</span></a>
@@ -96,6 +96,6 @@ export function relayTalks({pickup=false,now=Date.now()}={}) {
         <div class="relay-talk-body"><p>${esc(talk.description)}</p><div class="relay-talk-footer"><a class="relay-text-link" href="https://www.youtube.com/watch?v=${talk.id}" target="_blank" rel="noopener noreferrer">YouTubeでこの対談を見る<span class="sr-only">（外部サイト・新しいタブ）</span></a><span class="relay-talk-duration">${esc(talk.duration)}</span></div></div>
       </article>`).join('')}
     </div>
-    ${pickup?'<p class="relay-pickup-link"><a class="relay-text-link" href="/schedule/toma-relay/">TOMA楽しみリレーの特設ページへ <span aria-hidden="true">→</span></a></p>':'<div class="relay-talk-baton"><div><p class="relay-kicker">見つけた楽しみを、次のバトンに。</p><h3>見て、何が楽しみになりましたか？</h3><p>「衣装にも注目してみたい」「新曲を聴くのが楽しみ」。<br>動画からふくらんだ気持ちも、あなたらしいリレーのひとことに。</p></div><a class="button relay-button" href="#how-to">この楽しみを、リレーにつなぐ</a></div>'}
+    ${pickup?'<p class="relay-pickup-link"><a class="relay-text-link" href="/schedule/toma-relay/">TOMA楽しかったリレーの特設ページへ <span aria-hidden="true">→</span></a></p>':'<div class="relay-talk-baton"><div><h3>対談を見て、思い出した場面は？</h3><p>あの衣装のこと、新曲のあのフレーズ。思い出したら、ひとこと書いてみよう。</p></div><a class="button relay-button" href="#relay-template">感想を書いてみる</a></div>'}
   </section>`;
 }
