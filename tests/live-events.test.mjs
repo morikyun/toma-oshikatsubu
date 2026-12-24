@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
-import {eventExpiry,eventIsCurrent} from '../public/assets/event-dates.js';
+import {eventExpiry,eventIsCurrent,comparePrefectures} from '../public/assets/event-dates.js';
 import {liveEventSection,fanEventFeature} from '../src/live-events.mjs';
 import {eventSeries,liveEventRows,liveEventStatus} from '../public/assets/live-event-views.js';
 import {parseOfficialLiveEvents} from '../src/live-events-service.mjs';
@@ -59,7 +59,7 @@ test('six dates plus a noninteractive preview, combined filters and expiry on a 
   }};
   vm.runInNewContext(source,{...japaneseLocale,document,window:{addEventListener:(name,fn)=>{restore=fn;}},
     Option:class{constructor(text,value){this.text=text;this.value=value;}},Date:{now:()=>now},
-    eventExpiry,clearTimeout(){},setTimeout:()=>1,setInterval:()=>1});
+    eventExpiry,comparePrefectures,clearTimeout(){},setTimeout:()=>1,setInterval:()=>1});
   const visible=()=>rows.filter(row=>!row.hidden&&!row.inert);
   assert.deepEqual(visible(),rows.slice(0,6));
   assert.equal(count.textContent,'全9件中6件を表示');
@@ -69,7 +69,7 @@ test('six dates plus a noninteractive preview, combined filters and expiry on a 
   assert.equal(visible().length,9);assert.equal(expand['aria-expanded'],'true');assert.equal(focused,rows[6]);
   expand.click();
   assert.equal(visible().length,6);assert.equal(focused,place);
-  assert.ok(place.options.some(o=>o.value==='大阪'));
+  assert.deepEqual(place.options.map(o=>o.value),['','東京','大阪','沖縄']);
   place.value='東京';filters.change();
   assert.equal(label.textContent,'残り1件を表示');assert.ok(rows[7].inert);
   series.value='神言 -kamigoto-';filters.change();
@@ -83,7 +83,7 @@ test('six dates plus a noninteractive preview, combined filters and expiry on a 
   assert.equal(expand.hidden,true);assert.deepEqual(visible(),rows.slice(1,7));
   rows.push({...rows[0],dataset:{eventDate:'2027-08-10',eventPlace:'長野',eventSeries:'KAMIORI'}});
   restore();assert.equal(label.textContent,'残り1件を表示');
-  assert.ok(place.options.some(o=>o.value==='長野'));
+  assert.deepEqual(place.options.map(o=>o.value),['','東京','長野','大阪']);
   now=Date.parse('2027-08-11T00:00:00+09:00');restore();
   assert.equal(filters.hidden,true);assert.equal(empty.hidden,false);assert.equal(expand.hidden,true);
 });
@@ -102,7 +102,7 @@ test('only the December 22 WHITEBURN concert links to the relay, including refre
   assert.ok(!liveEventRows({items:[concert]},Date.parse('2026-12-23T00:00:00+09:00')).includes('href="/schedule/toma-relay/"'));
 });
 
-test('Okinawa and Wakayama titles open only their own venue pages, even with refreshed IDs',()=>{
+test('Okinawa and Wakayama have separate glossary and venue links, even with refreshed IDs',()=>{
   const now=Date.parse('2026-12-24T00:00:00+09:00');
   const listing=liveEventSection(snapshot,now);
   const events=[
@@ -116,14 +116,40 @@ test('Okinawa and Wakayama titles open only their own venue pages, even with ref
     for(const item of [concert,{...concert,id:'refreshed',title}]) {
       const html=liveEventRows({items:[item]},eventExpiry(date)-1);
       const heading=html.match(/<h3>(.*?)<\/h3>/)[1];
-      assert.ok(heading.includes(href)&&heading.includes(item.title));
-      assert.match(heading,/target="_blank" rel="noopener noreferrer"/);
+      const term=date==='2027-01-11'?'kamimusuhi':'kamigoto';
+      assert.ok(heading.includes(item.title)&&heading.includes(`data-live-term="${term}"`));
+      assert.ok(!heading.includes(href));
+      assert.ok(html.includes(`class="text-link live-venue-link" ${href} target="_blank" rel="noopener noreferrer">公演の詳細`));
       assert.equal(html.includes('href="https://source-toma.earth/event/"'),date==='2027-01-11');
       if(date==='2027-07-07')assert.match(html,/もりさきみさと with A-Sari Project/);
     }
     for(const item of [{...concert,date:'2027-12-01'},{...concert,title:'別の公演'}])
       assert.ok(!liveEventRows({items:[item]},now).includes(href));
     assert.ok(!liveEventRows(snapshot,eventExpiry(date)).includes(href));
+  }
+});
+
+test('schedule guide and refreshed shows open the correct glossary entries in all languages',async()=>{
+  const entries={'TOMA ACOUSTIC LIVE 2026':'acoustic','KEU(TOMA ACOUSTIC LIVE 2027-2028)':'keu',
+    'TOMA LIVE 2026「WHITEBURN」':'whiteburn','TOMA LIVE 2027-2028':'toma-live',
+    'KAMIORI':'kamiori','神言 -kamigoto-':'kamigoto','カミムスヒ':'kamimusuhi',
+    'テンマルシェ＆トークショー':'tenmarche-talk','EMERALD TABLET LIVE':'emerald'};
+  for(const [title,id] of Object.entries(entries)) {
+    const html=liveEventRows({items:[{title,venue:'会場',date:'2028-04-01'}]},0);
+    assert.ok(html.includes(`href="/words/#${id}" data-live-term="${id}" aria-haspopup="dialog"`));
+  }
+  assert.doesNotMatch(liveEventRows({items:[{title:'新しい企画',venue:'会場',date:'2028-04-01'}]},0),/data-live-term/);
+  for(const prefix of ['','en/','zh-hans/','zh-hant/']) {
+    const html=await fs.readFile(new URL(`../dist/${prefix}schedule/index.html`,import.meta.url),'utf8');
+    const guide=html.match(/<details class="live-event-guide">([^]*?)<\/details>/)[1];
+    assert.equal(guide.match(/<dt>.*?data-live-term=/g).length,6);
+    assert.match(guide,/data-live-term="toma-live"[^>]*>TOMA LIVE 2027-2028/);
+    assert.ok(guide.includes('data-live-term="ishtar"'));
+    const targets=[...html.matchAll(/data-live-term="([^"]+)"/g)].map(m=>m[1]);
+    for(const id of new Set([...Object.values(entries),...targets])) {
+      assert.equal(html.split(`id="live-note-${id}"`).length,2);
+      assert.ok(html.includes(`id="live-note-${id}-title"`));
+    }
   }
 });
 

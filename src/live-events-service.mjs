@@ -1,9 +1,8 @@
 import {decodeXml} from './youtube-service.mjs';
-import {eventExpiry,eventIsCurrent} from '../public/assets/event-dates.js';
+import {eventExpiry,eventIsCurrent,LIVE_PREFECTURES} from '../public/assets/event-dates.js';
 
 export const LIVE_EVENT_URL = 'https://source-toma.earth/event/';
 export const LIVE_EVENT_TTL = 4 * 60 * 60 * 1000;
-const LIVE_PREFECTURES = '北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群馬 埼玉 千葉 東京 神奈川 新潟 富山 石川 福井 山梨 長野 岐阜 静岡 愛知 三重 滋賀 京都 大阪 兵庫 奈良 和歌山 鳥取 島根 岡山 広島 山口 徳島 香川 愛媛 高知 福岡 佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄'.split(' ');
 const LIVE_PREFECTURE_EN = 'HOKKAIDO AOMORI IWATE MIYAGI AKITA YAMAGATA FUKUSHIMA IBARAKI TOCHIGI GUNMA SAITAMA CHIBA TOKYO KANAGAWA NIIGATA TOYAMA ISHIKAWA FUKUI YAMANASHI NAGANO GIFU SHIZUOKA AICHI MIE SHIGA KYOTO OSAKA HYOGO NARA WAKAYAMA TOTTORI SHIMANE OKAYAMA HIROSHIMA YAMAGUCHI TOKUSHIMA KAGAWA EHIME KOCHI FUKUOKA SAGA NAGASAKI KUMAMOTO OITA MIYAZAKI KAGOSHIMA OKINAWA'.split(' ');
 const LIVE_CITIES = {...Object.fromEntries(LIVE_PREFECTURE_EN.map((name,i)=>[name,LIVE_PREFECTURES[i]])),YOKOHAMA:'神奈川',NAGOYA:'愛知',KOBE:'兵庫',SAPPORO:'北海道',SENDAI:'宮城',横浜:'神奈川',名古屋:'愛知',神戸:'兵庫',札幌:'北海道',仙台:'宮城'};
 const liveClean = text => decodeXml(text).replace(/&nbsp;|&#160;/g,' ').normalize('NFKC').replace(/[ \t\r]+/g,' ').trim();

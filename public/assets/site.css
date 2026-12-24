@@ -103,6 +103,33 @@
 .schedule-jumps a{padding:8px 0;border-bottom:1px solid #b5a88d}
 .live-events-section{padding-bottom:64px;scroll-margin-top:16px}
 .live-event-detail h3{text-wrap:balance}
+.live-title-link{color:inherit;text-decoration:underline;text-decoration-color:#aa946d;text-underline-offset:4px;text-decoration-thickness:1px;line-break:strict}
+.live-title-link:hover,.live-title-link:focus-visible{color:var(--gold);text-decoration-color:currentColor}
+.live-event-detail .live-venue-link{font-size:.875rem;gap:6px;color:var(--gold);white-space:nowrap}
+html:has(.live-note[open]){overflow:hidden}
+.live-note{width:min(590px,calc(100% - 32px));max-height:85vh;max-height:85dvh;padding:0;border:0;border-radius:14px;color:var(--ink);background:var(--white);box-shadow:0 16px 70px #151b3238;overscroll-behavior:contain}
+.live-note::backdrop{background:rgba(23,30,47,.56)}
+.live-note-top{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 24px;background:var(--paper);border-bottom:1px solid var(--line);color:var(--gold);font-size:.875rem;font-weight:600}
+.live-note-top button{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:400}
+.live-note-top button span{font:24px/1 var(--sans)}
+.live-note-top button:focus-visible{outline-offset:1px}
+.live-note-copy{padding:24px 30px 28px;font-size:1rem;line-height:1.85;overflow-wrap:anywhere}
+.live-note-heading{display:flex;align-items:center;gap:12px}
+.live-note .live-note-heading h2{margin:0;font-size:clamp(1.25rem,4vw,1.55rem);line-height:1.5;text-wrap:balance;word-break:auto-phrase}
+.live-note-copy .live-note-reading{margin:4px 0 0 54px;color:var(--muted);font-size:.8125rem}
+.live-note-summary{margin-top:14px;font-weight:600}
+.live-note-copy .term-context{margin:18px 0;border-radius:6px}
+.live-note-copy .term-context h3{color:var(--gold);font-size:.875rem;margin:0 0 4px}
+.live-note-copy .term-context p{font-size:.9375rem}
+.live-note-copy .text-link{font-size:.9375rem;gap:10px;white-space:normal}
+@media(max-width:520px){
+  .live-note-top{padding:6px 16px}
+  .live-note-copy{padding:18px}
+  .live-note-heading{gap:8px}
+  .live-note-heading .show-mark{width:36px;height:36px}
+  .live-note-copy .live-note-reading{margin-left:44px}
+  .live-event-detail .live-venue-link{min-height:38px}
+}
 .live-event-relay bdi{min-width:0;line-break:strict;text-wrap:balance;word-break:keep-all;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:var(--gold)}
 @media(max-width:360px){
   .live-events-section .section-heading h2{font-size:clamp(1.25rem,7.35vw,1.625rem);text-wrap:balance}
