@@ -1495,7 +1495,12 @@
     "text_ff324e691ec9": "什么是「DIVINE LINK PROJECT」？",
     "text_8d2aa46f76ea": "这项企划邀请你了解与自己有缘的神明的名字和故事，探索如何培养这份缘分。",
     "text_e57170670fee": "とおま讲述企划的由来",
-    "text_d7d3238ea1d4": "了解上次的解读企划"
+    "text_d7d3238ea1d4": "了解上次的解读企划",
+    "text_c68d847b95b0": "按举办地或演出名称查找總水とおま的演出安排。",
+    "text_f05609e12176": "举办地",
+    "text_965f74af848d": "演出名称",
+    "text_15b73d0d4c8b": "清除筛选",
+    "text_e7bcb4ebdffa": "没有符合条件的活动，请更换举办地或演出名称。"
   },
   "runtime": {
     "external": "（外部网站，在新标签页中打开）",
@@ -1634,6 +1639,9 @@
     "relay_share_copy_fallback": "如果无法自动复制，请选中并复制这个链接。",
     "liveHost": "主办方",
     "liveVenueTba": "场地待公布",
-    "liveYokohama": "横滨（场地待公布）"
+    "liveYokohama": "横滨（场地待公布）",
+    "liveShowing": "共{total}场，显示{count}场",
+    "liveExpand": "查看其余{count}场",
+    "liveCollapse": "只看最近的{count}场"
   }
 }

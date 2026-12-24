@@ -1,5 +1,5 @@
 import {eventIsCurrent} from '../public/assets/event-dates.js';
-import {liveEventRows,liveEventStatus} from '../public/assets/live-event-views.js';
+import {eventSymbol,liveEventRows,liveEventStatus} from '../public/assets/live-event-views.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const external = (url,label,cls='text-link') => `<a class="${cls}" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
@@ -33,29 +33,42 @@ export function countdownToma(now=Date.now()) {
 }
 
 export function liveEventSection(data, now=Date.now()) {
-  const rows=(data.items || []).filter(event=>eventIsCurrent(event.date,now)).sort((a,b)=>a.date.localeCompare(b.date));
   const source=data.sourceUrl || 'https://source-toma.earth/event/';
   return `<section class="container live-events-section" id="live-events" aria-labelledby="live-events-title">
-  <div class="section-heading"><div><p class="eyebrow">ON STAGE</p><h2 id="live-events-title">今後のライブ・イベント</h2></div><span class="live-event-count" data-live-event-count hidden>${rows.length}件の予定</span></div>
-  <p class="section-lead">總水とおまさんが出演するライブやイベントを、日付順にご紹介します。</p>
+  <div class="section-heading"><div><p class="eyebrow">ON STAGE</p><h2 id="live-events-title">今後のライブ・イベント</h2></div></div>
+  <p class="section-lead">總水とおまさんの出演予定を、開催地や公演名から探せます。</p>
   <details class="live-event-guide">
     <summary>2027–2028年の公演名ガイド</summary>
     <dl>
-      <div><dt><a class="term-link" href="/words/#ishtar">TOMA LIVE 2027-2028</a></dt>
+      <div><dt>${eventSymbol('live')}<a class="term-link" href="/words/#ishtar">TOMA LIVE 2027-2028</a></dt>
         <dd>2026年の「WHITEBURN」に続く、超次元トリッパー☆イシュタールのライブです。新しいタイトルは、これからのお楽しみ。</dd></div>
-      <div><dt><a class="term-link" href="/words/#keu">KEU</a></dt>
+      <div><dt>${eventSymbol('acoustic')}<a class="term-link" href="/words/#keu">KEU</a></dt>
         <dd>これまで「TOMA ACOUSTIC LIVE」と呼ばれてきた、歌声と楽器の響きを楽しむライブです。</dd></div>
-      <div><dt><a class="term-link" href="/words/#emerald">EMERALD TABLET LIVE</a></dt>
+      <div><dt>${eventSymbol('emerald')}<a class="term-link" href="/words/#emerald">EMERALD TABLET LIVE</a></dt>
         <dd>とおまさんの声や語りに、大井映理子さんのクリスタルボウルの音が重なります。</dd></div>
-      <div><dt><a class="term-link" href="/words/#kamigoto">神言 -kamigoto-</a></dt>
+      <div><dt>${eventSymbol('kamigoto')}<a class="term-link" href="/words/#kamigoto">神言 -kamigoto-</a></dt>
         <dd>歌と言葉、舞、クリスタルボウルの音がひとつになるステージです。</dd></div>
-      <div><dt><a class="term-link" href="/words/#kamiori">KAMIORI</a></dt>
+      <div><dt>${eventSymbol('kamiori')}<a class="term-link" href="/words/#kamiori">KAMIORI</a></dt>
         <dd>日程と開催地が発表されました。どんなイベントになるか、続報をお楽しみに。</dd></div>
-      <div><dt><a class="term-link" href="/words/#tenmarche-talk">テンマルシェ＆トークショー</a></dt>
+      <div><dt>${eventSymbol('marche')}<a class="term-link" href="/words/#tenmarche-talk">テンマルシェ＆トークショー</a></dt>
         <dd>出店者の作品やセッションに出会えるテンマルシェと、とおまさんのトークショーを一緒に楽しめる企画です。</dd></div>
     </dl>
   </details>
-  <ol class="live-event-list" data-live-event-list aria-label="今後のライブ・イベント">${liveEventRows(data,now)}</ol>
+  <div class="live-filters" data-live-filters hidden>
+    <label><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>開催地</span>
+      <select data-live-place aria-controls="live-event-list"><option value="">すべて</option></select>
+    </label>
+    <label><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l11-2v11M9 10l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>公演名</span>
+      <select data-live-series aria-controls="live-event-list"><option value="">すべて</option></select>
+    </label>
+    <div class="live-filter-summary">
+      <span class="live-event-count" data-live-event-count role="status" aria-atomic="true"></span>
+      <button type="button" data-live-clear hidden>絞り込みを解除</button>
+    </div>
+  </div>
+  <ol class="live-event-list" id="live-event-list" data-live-event-list aria-label="今後のライブ・イベント">${liveEventRows(data,now)}</ol>
+  <button type="button" class="live-expand" data-live-expand aria-controls="live-event-list" aria-expanded="false" hidden><span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+  <p class="schedule-empty" data-live-no-match hidden>この条件に合う予定はありません。開催地か公演名を変えてみてください。</p>
   <p class="schedule-empty" data-live-events-empty hidden>現在、掲載中のライブ・イベントはありません。新しい予定は公式サイトでご確認ください。</p>
   <noscript><p class="fine">ライブ予定の一覧にはJavaScriptを使用しています。最新の予定は下の公式サイトからご覧いただけます。</p></noscript>
   <div class="live-event-source"><div><p class="fine" data-live-event-status aria-live="polite">${liveEventStatus(data)}</p><p class="fine">公式サイトの予定は約4時間ごとに更新します。他の主催者による公演は、主催者の案内をもとに推し活部が掲載しています。</p></div>${external(source,'公式イベント一覧を見る')}</div>

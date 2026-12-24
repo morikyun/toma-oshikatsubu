@@ -117,6 +117,9 @@ test('dynamic counts, dates and failure states remain English without changing J
 
 for(const locale of locales.filter(locale=>locale.code!=='ja'))test(`${locale.code}: fresh, stale, empty and fallback API views preserve source titles and translate controls`,()=>{
   const ui=createTranslator({runtime:ja.runtime},{runtime:catalogs[locale.code].runtime},locale.code);
+  for(const label of ['全19件中6件を表示','残り13件を表示','直近の6件に戻す','1件の予定']){
+    assert.ok(ui.lookup(label).known,locale.code+' '+label);
+  }
   const now=Date.parse('2026-11-25T03:00:00Z'),date='2026-11-24T10:00:00Z',title='原題のまま & <安全な動画>';
   const channel={channelId:'UC'+'a'.repeat(22),name:'總水とおま'};
   const latest={id:'a'.repeat(11),title,channelId:channel.channelId,publishedAt:date,format:'video',publicationStatus:'published',embeddable:true};

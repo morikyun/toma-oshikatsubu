@@ -1495,7 +1495,12 @@
     "text_ff324e691ec9": "「DIVINE LINK PROJECT」って？",
     "text_8d2aa46f76ea": "ご縁のある神様の名前や物語を知って、そこからどんな関係を育てていくかを楽しむ企画です。",
     "text_e57170670fee": "とおまさんが語る企画のはじまり",
-    "text_d7d3238ea1d4": "前回の読み解き企画について読む"
+    "text_d7d3238ea1d4": "前回の読み解き企画について読む",
+    "text_c68d847b95b0": "總水とおまさんの出演予定を、開催地や公演名から探せます。",
+    "text_f05609e12176": "開催地",
+    "text_965f74af848d": "公演名",
+    "text_15b73d0d4c8b": "絞り込みを解除",
+    "text_e7bcb4ebdffa": "この条件に合う予定はありません。開催地か公演名を変えてみてください。"
   },
   "runtime": {
     "external": "（外部サイト・新しいタブ）",
@@ -1634,6 +1639,9 @@
     "relay_share_copy_fallback": "コピーできない場合は、このURLを選択してコピーしてください。",
     "liveHost": "主催",
     "liveVenueTba": "後日発表",
-    "liveYokohama": "横浜（会場は後日発表）"
+    "liveYokohama": "横浜（会場は後日発表）",
+    "liveShowing": "全{total}件中{count}件を表示",
+    "liveExpand": "残り{count}件を表示",
+    "liveCollapse": "直近の{count}件に戻す"
   }
 }

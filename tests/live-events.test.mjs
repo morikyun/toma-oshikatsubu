@@ -5,13 +5,88 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import {eventExpiry,eventIsCurrent} from '../public/assets/event-dates.js';
 import {liveEventSection,fanEventFeature} from '../src/live-events.mjs';
-import {liveEventRows,liveEventStatus} from '../public/assets/live-event-views.js';
+import {eventSeries,liveEventRows,liveEventStatus} from '../public/assets/live-event-views.js';
 import {parseOfficialLiveEvents} from '../src/live-events-service.mjs';
 
 const snapshot=JSON.parse(await fs.readFile(new URL('../content/live-events.json',import.meta.url),'utf8'));
 // Keep the original six-concert timeline fixed when the site's snapshot is refreshed.
 const original=await fs.readFile(new URL('./fixtures/official-events-20261118.html',import.meta.url),'utf8');
 const data={...snapshot,items:parseOfficialLiveEvents(original,Date.parse('2026-11-18T00:00:00Z'))};
+
+test('each series has a consistent symbol and filter value without changing the original title',()=>{
+  const groups=[
+    ['TOMA LIVE 2027-2028','TOMA LIVE 2026「WHITEBURN」','WHITE BURN 5'],
+    ['KEU(TOMA ACOUSTIC LIVE 2027-2028)','TOMA ACOUSTIC LIVE 2026','ＫＥＵ'],
+    ['神言 -kamigoto-','神言 -kamigoto- in 和歌山 “マワリテメクル星奉”'],
+    ['カミムスヒ「八千代むすび」'],['KAMIORI'],['EMERALD TABLET LIVE'],
+    ['テンマルシェ＆トークショー','テンマルシェ&トークショー']
+  ];
+  const icons=new Set();
+  for(const group of groups){
+    const show=eventSeries(group[0]);
+    for(const title of group)assert.deepEqual(eventSeries(title),show);
+    const html=liveEventRows({items:[{date:'2027-02-01',title:group[0],prefecture:'東京',venue:'後日発表'}]},0);
+    assert.ok(html.includes(`data-event-series="${show.label}"`));
+    assert.ok(html.includes(`show-mark-${show.key}" aria-hidden="true"`));
+    assert.ok(html.includes(`<bdi translate="no">${group[0]}</bdi>`));
+    assert.ok(!html.includes('d="undefined"'));
+    icons.add(show.key);
+  }
+  assert.equal(icons.size,groups.length);
+  assert.ok(!icons.has('other'));
+  const future=liveEventRows({items:[{date:'2029-02-01',title:'新企画 "A"',prefecture:'新潟',venue:'後日発表'}]},0);
+  assert.match(future,/data-event-place="新潟" data-event-series="新企画 &quot;A&quot;"/);
+  assert.match(future,/show-mark-other/);
+});
+
+test('six dates plus a noninteractive preview, combined filters and expiry on a restored page',async()=>{
+  const source=(await fs.readFile(new URL('../public/assets/events.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
+  let now=Date.parse('2027-01-01T00:00:00+09:00'),restore,focused;
+  const rows=Array.from({length:9},(_,i)=>({
+    dataset:{eventDate:'2027-01-0'+(i+1),eventPlace:i===0?'沖縄':i===8?'大阪':'東京',eventSeries:i<7?'KAMIORI':'神言 -kamigoto-'},
+    hasAttribute:()=>true,focus(){focused=this;}
+  }));
+  const control=()=>({addEventListener(name,fn){this[name]=fn;},focus(){focused=this;}});
+  const select=()=>({...control(),options:[{value:''}],value:'',replaceChildren(...options){this.options=options;}});
+  const place=select(),series=select(),filters={...control(),scrollIntoView(){}},clear=control();
+  const label={},expand={...control(),querySelector:()=>label,setAttribute(k,v){this[k]=v;}};
+  const count={},empty={},none={};
+  const controls={filters,place,series,clear,expand,'event-count':count,'events-empty':empty,'no-match':none};
+  const document={documentElement:{lang:'ja'},addEventListener(){},querySelectorAll(selector){
+    if(selector==='[data-event-date]')return rows;
+    const item=controls[selector.match(/^\[data-live-(.+)\]$/)?.[1]];
+    return item?[item]:[];
+  }};
+  vm.runInNewContext(source,{...japaneseLocale,document,window:{addEventListener:(name,fn)=>{restore=fn;}},
+    Option:class{constructor(text,value){this.text=text;this.value=value;}},Date:{now:()=>now},
+    eventExpiry,clearTimeout(){},setTimeout:()=>1,setInterval:()=>1});
+  const visible=()=>rows.filter(row=>!row.hidden&&!row.inert);
+  assert.deepEqual(visible(),rows.slice(0,6));
+  assert.equal(count.textContent,'全9件中6件を表示');
+  assert.equal(rows[6].hidden,false);assert.equal(rows[6].inert,true);assert.equal(rows[7].hidden,true);
+  assert.equal(label.textContent,'残り3件を表示');
+  expand.click();
+  assert.equal(visible().length,9);assert.equal(expand['aria-expanded'],'true');assert.equal(focused,rows[6]);
+  expand.click();
+  assert.equal(visible().length,6);assert.equal(focused,place);
+  assert.ok(place.options.some(o=>o.value==='大阪'));
+  place.value='東京';filters.change();
+  assert.equal(label.textContent,'残り1件を表示');assert.ok(rows[7].inert);
+  series.value='神言 -kamigoto-';filters.change();
+  assert.deepEqual(visible(),[rows[7]]);assert.equal(expand.hidden,true);
+  place.value='沖縄';filters.change();
+  assert.equal(visible().length,0);assert.equal(none.hidden,false);assert.equal(empty.hidden,true);
+  clear.click();assert.equal(none.hidden,true);assert.equal(visible().length,6);
+  series.value='KAMIORI';filters.change();
+  now=Date.parse('2027-01-02T00:00:00+09:00');restore();
+  assert.equal(series.value,'KAMIORI');assert.ok(!place.options.some(o=>o.value==='沖縄'));
+  assert.equal(expand.hidden,true);assert.deepEqual(visible(),rows.slice(1,7));
+  rows.push({...rows[0],dataset:{eventDate:'2027-08-10',eventPlace:'長野',eventSeries:'KAMIORI'}});
+  restore();assert.equal(label.textContent,'残り1件を表示');
+  assert.ok(place.options.some(o=>o.value==='長野'));
+  now=Date.parse('2027-08-11T00:00:00+09:00');restore();
+  assert.equal(filters.hidden,true);assert.equal(empty.hidden,false);assert.equal(expand.hidden,true);
+});
 
 test('only the December 22 WHITEBURN concert links to the relay, including refreshed titles and IDs',()=>{
   const now=Date.parse('2026-12-15T00:00:00+09:00');
