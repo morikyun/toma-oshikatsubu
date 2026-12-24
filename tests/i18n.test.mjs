@@ -109,7 +109,7 @@ test('Chinese dynamic dates, counts and prefectures use the selected script',()=
 });
 
 test('dynamic counts, dates and failure states remain English without changing Japanese output',()=>{
-  for(const [source,expected] of [['1件のことば','1 glossary entry'],['17件のチャンネル','17 channels'],['0件のライブ','0 live events'],['2 / 6 確認できました','2 / 6 checked'],['2026/11/25 14:03 公開','Published 25 Nov 2026, 14:03 JST']])assert.equal(ui.text(source),expected);
+  for(const [source,expected] of [['1件のことば','1 glossary entry'],['17件のチャンネル','17 channels'],['0件の予定','0 live events'],['2 / 6 確認できました','2 / 6 checked'],['2026/11/25 14:03 公開','Published 25 Nov 2026, 14:03 JST']])assert.equal(ui.text(source),expected);
   const source='更新を確認できないため、保存済みの記事を表示しています。最新の記事はブログからご覧ください。';
   assert.match(ui.text(source),/update is unavailable/);
   assert.equal(createTranslator(ja,en,'ja').text(source),source);
@@ -136,6 +136,7 @@ for(const locale of locales.filter(locale=>locale.code!=='ja'))test(`${locale.co
   }
   fragments.push(video.scheduleEvents({mode:'api',checkedAt:date,events:[{...latest,channelName:channel.name,startsAt:date,status:'live'}]},false,now));
   fragments.push(liveEventRows({items:[{id:'future',date:'2026-12-22',title,venue:'原語の会場',prefecture:'東京'}]},now));
+  fragments.push(liveEventRows(liveEvents,now));
   let preserved=0;
   for(const fragment of fragments)walk(parseFragment(fragment),(node,skip)=>{
     if(skip){if(node.nodeName==='#text'&&node.value.includes('原題'))preserved++;return;}

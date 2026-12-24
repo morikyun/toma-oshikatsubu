@@ -1446,7 +1446,20 @@
     "text_b786b491243b": "查看全图",
     "text_f6c244f98893": "关闭",
     "text_e53ebe3cc2d9": "上一张照片",
-    "text_589eec971784": "下一张照片"
+    "text_589eec971784": "下一张照片",
+    "text_4c486ce410f1": "演唱会与活动 ↓",
+    "text_37e38cdc1c1b": "接下来的演唱会与活动",
+    "text_66a140f48018": "按日期介绍總水とおま即将出演的演唱会和活动。",
+    "text_d601df10be37": "2027–2028年演出名称指南",
+    "text_40d652ad18e8": "这是超次元トリッパー☆イシュタール继2026年「WHITEBURN」之后的系列演出。新标题敬请期待。",
+    "text_648663e32a1a": "这就是过去的「TOMA ACOUSTIC LIVE」，可以细细聆听歌声与乐器的共鸣。",
+    "text_4ac5673255dd": "とおま的声音和讲述与大井映理子的水晶钵声交织在一起。",
+    "text_e16e78a75fea": "歌声、话语、舞蹈与水晶钵声在舞台上融为一体。",
+    "text_2c86d9d4d9ef": "日期和举办地已公布，活动内容敬请期待。",
+    "text_ce4c3659c06c": "テンマルシェ与访谈活动",
+    "text_f251550d7ab8": "在テンマルシェ逛逛摊位，欣赏作品、体验摊主的服务，还可以参加とおま的访谈活动。",
+    "text_153a321c7447": "目前没有列出的演唱会或活动。请到官方网站查看最新安排。",
+    "text_69078f6bef7e": "官方网站的日程约每4小时更新一次。其他主办方的活动由推し活部根据主办方的公告添加。"
   },
   "runtime": {
     "external": "（外部网站，在新标签页中打开）",
@@ -1511,7 +1524,7 @@
     "liveError": "暂时无法确认更新，保留当前显示的安排。最新说明请查看官方网站。",
     "termsCount": "{count}个词条",
     "channelsCount": "{count}个频道",
-    "liveCount": "{count}场演出",
+    "liveCount": "共{count}场活动",
     "checklist": "已确认{done} / {total}项",
     "termThemes": "{count}个词条・{themes}个主题",
     "homeChannels": "分享热爱，{count}个频道。",
@@ -1582,6 +1595,9 @@
     "relayCopyFallback": "无法自动复制，已选中文字。请手动复制。",
     "relaySelected": "已选中文字",
     "relay_share_copied": "已复制视频介绍栏的链接。",
-    "relay_share_copy_fallback": "如果无法自动复制，请选中并复制这个链接。"
+    "relay_share_copy_fallback": "如果无法自动复制，请选中并复制这个链接。",
+    "liveHost": "主办方",
+    "liveVenueTba": "场地待公布",
+    "liveYokohama": "横滨（场地待公布）"
   }
 }

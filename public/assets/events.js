@@ -1,6 +1,6 @@
 import {translate,localizeFragment,localPath} from './i18n.js?v=i18n-zh-20261125';
 import {eventExpiry,eventIsCurrent} from './event-dates.js';
-import {liveEventRows,liveEventStatus} from './live-event-views.js?v=relay-link-20261215';
+import {liveEventRows,liveEventStatus} from './live-event-views.js?v=events-20261224';
 
 let timer,lastRefresh=-Infinity,refreshing=false;
 
@@ -12,7 +12,7 @@ function update() {
   for (const element of entries) element.hidden = !eventIsCurrent(element.dataset.eventDate,now);
   const count = rows.filter(element => !element.hidden).length;
   document.querySelectorAll('[data-live-event-count]').forEach(element => {
-    element.textContent = translate(count + '件のライブ');
+    element.textContent = translate(count + '件の予定');
     element.hidden = false;
   });
   document.querySelectorAll('[data-live-events-empty]').forEach(element => { element.hidden = count > 0; });

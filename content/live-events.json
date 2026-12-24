@@ -1,28 +1,7 @@
 {
-  "checkedAt": "2026-11-18T10:20:04.685Z",
+  "checkedAt": "2026-12-24T14:32:47.586Z",
   "sourceUrl": "https://source-toma.earth/event/",
   "items": [
-    {
-      "id": "live-2026-11-21-acoustic",
-      "date": "2026-11-21",
-      "title": "TOMA ACOUSTIC LIVE 2026",
-      "prefecture": "東京",
-      "venue": "銀座タクト"
-    },
-    {
-      "id": "live-2026-12-12-kamigoto",
-      "date": "2026-12-12",
-      "title": "神言 -kamigoto-",
-      "prefecture": "東京",
-      "venue": "銀座TACT"
-    },
-    {
-      "id": "live-2026-12-22-whiteburn",
-      "date": "2026-12-22",
-      "title": "TOMA LIVE 2026 WHITEBURN 5",
-      "prefecture": "東京",
-      "venue": "神田明神ホール"
-    },
     {
       "id": "live-2027-01-11-%E3%82%AB%E3%83%9F%E3%83%A0%E3%82%B9%E3%83%92%E5%85%AB%E5%8D%83%E4%BB%A3%E3%82%80%E3%81%99%E3%81%B3",
       "date": "2027-01-11",
@@ -42,6 +21,119 @@
       "date": "2027-02-12",
       "title": "TOMA ACOUSTIC LIVE 2026",
       "prefecture": "東京",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2027-04-09-kamiori",
+      "date": "2027-04-09",
+      "title": "KAMIORI",
+      "prefecture": "東京",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2027-04-10-%E3%83%86%E3%83%B3%E3%83%9E%E3%83%AB%E3%82%B7%E3%82%A7%EF%BC%86%E3%83%88%E3%83%BC%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%BC",
+      "date": "2027-04-10",
+      "title": "テンマルシェ＆トークショー",
+      "prefecture": "東京",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2027-04-22-acoustic",
+      "date": "2027-04-22",
+      "title": "KEU(TOMA ACOUSTIC LIVE 2027-2028)",
+      "prefecture": "東京",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2027-05-17-kamiori",
+      "date": "2027-05-17",
+      "title": "KAMIORI",
+      "prefecture": "東京",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2027-06-06-kamigoto",
+      "date": "2027-06-06",
+      "title": "神言 -kamigoto-",
+      "prefecture": "東京",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2027-07-07-kamigoto",
+      "date": "2027-07-07",
+      "title": "神言 -kamigoto- in 和歌山 “マワリテメクル星奉”",
+      "prefecture": "和歌山",
+      "venue": "和歌山城ホール",
+      "organizer": "もりさきみさと with A-Sari Project"
+    },
+    {
+      "id": "live-2027-09-09-tomalive20272028",
+      "date": "2027-09-09",
+      "title": "TOMA LIVE 2027-2028",
+      "prefecture": "神奈川",
+      "venue": "横浜（会場は後日発表）"
+    },
+    {
+      "id": "live-2027-09-30-emerald-tablet",
+      "date": "2027-09-30",
+      "title": "EMERALD TABLET LIVE",
+      "prefecture": "東京",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2027-10-10-kamigoto",
+      "date": "2027-10-10",
+      "title": "神言 -kamigoto-",
+      "prefecture": "北海道",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2027-10-29-emerald-tablet",
+      "date": "2027-10-29",
+      "title": "EMERALD TABLET LIVE",
+      "prefecture": "兵庫",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2027-11-28-%E3%83%86%E3%83%B3%E3%83%9E%E3%83%AB%E3%82%B7%E3%82%A7%EF%BC%86%E3%83%88%E3%83%BC%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%BC",
+      "date": "2027-11-28",
+      "title": "テンマルシェ＆トークショー",
+      "prefecture": "東京",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2027-12-14-emerald-tablet",
+      "date": "2027-12-14",
+      "title": "EMERALD TABLET LIVE",
+      "prefecture": "東京",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2028-02-23-kamigoto",
+      "date": "2028-02-23",
+      "title": "神言 -kamigoto-",
+      "prefecture": "東京",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2028-02-29-tomalive20272028",
+      "date": "2028-02-29",
+      "title": "TOMA LIVE 2027-2028",
+      "prefecture": "神奈川",
+      "venue": "横浜（会場は後日発表）"
+    },
+    {
+      "id": "live-2028-03-11-acoustic",
+      "date": "2028-03-11",
+      "title": "KEU(TOMA ACOUSTIC LIVE 2027-2028)",
+      "prefecture": "大阪",
+      "venue": "後日発表"
+    },
+    {
+      "id": "live-2028-03-26-tomalive20272028",
+      "date": "2028-03-26",
+      "title": "TOMA LIVE 2027-2028",
+      "prefecture": "埼玉",
       "venue": "後日発表"
     }
   ],

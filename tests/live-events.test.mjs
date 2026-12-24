@@ -6,8 +6,12 @@ import vm from 'node:vm';
 import {eventExpiry,eventIsCurrent} from '../public/assets/event-dates.js';
 import {liveEventSection,fanEventFeature} from '../src/live-events.mjs';
 import {liveEventRows,liveEventStatus} from '../public/assets/live-event-views.js';
+import {parseOfficialLiveEvents} from '../src/live-events-service.mjs';
 
-const data=JSON.parse(await fs.readFile(new URL('../content/live-events.json',import.meta.url),'utf8'));
+const snapshot=JSON.parse(await fs.readFile(new URL('../content/live-events.json',import.meta.url),'utf8'));
+// Keep the original six-concert timeline fixed when the site's snapshot is refreshed.
+const original=await fs.readFile(new URL('./fixtures/official-events-20261118.html',import.meta.url),'utf8');
+const data={...snapshot,items:parseOfficialLiveEvents(original,Date.parse('2026-11-18T00:00:00Z'))};
 
 test('only the December 22 WHITEBURN concert links to the relay, including refreshed titles and IDs',()=>{
   const now=Date.parse('2026-12-15T00:00:00+09:00');
@@ -21,6 +25,40 @@ test('only the December 22 WHITEBURN concert links to the relay, including refre
     assert.ok(!liveEventRows({items:[event]},now).includes('href="/schedule/toma-relay/"'));
   }
   assert.ok(!liveEventRows({items:[concert]},Date.parse('2026-12-23T00:00:00+09:00')).includes('href="/schedule/toma-relay/"'));
+});
+
+test('Okinawa and Wakayama titles open only their own venue pages, even with refreshed IDs',()=>{
+  const now=Date.parse('2026-12-24T00:00:00+09:00');
+  const listing=liveEventSection(snapshot,now);
+  const events=[
+    ['2027-01-11','2027-okinawa','カミムスヒ Live in 沖縄 -八千代むすび-'],
+    ['2027-07-07','2027-wakayama','神言 -kamigoto- in 和歌山 “マワリテメクル星奉”']
+  ];
+  for(const [date,path,title] of events) {
+    const concert=snapshot.items.find(item=>item.date===date);
+    const href=`href="https://toka-baton.pages.dev/venues/${path}/"`;
+    assert.equal(listing.split(href).length-1,1);
+    for(const item of [concert,{...concert,id:'refreshed',title}]) {
+      const html=liveEventRows({items:[item]},eventExpiry(date)-1);
+      const heading=html.match(/<h3>(.*?)<\/h3>/)[1];
+      assert.ok(heading.includes(href)&&heading.includes(item.title));
+      assert.match(heading,/target="_blank" rel="noopener noreferrer"/);
+      assert.equal(html.includes('href="https://source-toma.earth/event/"'),date==='2027-01-11');
+      if(date==='2027-07-07')assert.match(html,/もりさきみさと with A-Sari Project/);
+    }
+    for(const item of [{...concert,date:'2027-12-01'},{...concert,title:'別の公演'}])
+      assert.ok(!liveEventRows({items:[item]},now).includes(href));
+    assert.ok(!liveEventRows(snapshot,eventExpiry(date)).includes(href));
+  }
+});
+
+test('the shared footer links to the baton home page in every language',async()=>{
+  for(const prefix of ['','en/','zh-hans/','zh-hant/']) {
+    const html=await fs.readFile(new URL(`../dist/${prefix}schedule/index.html`,import.meta.url),'utf8');
+    const footer=html.match(/<footer\b[^]*?<\/footer>/)[0];
+    assert.match(footer,/<a [^>]*href="https:\/\/toka-baton\.pages\.dev\/" target="_blank" rel="noopener noreferrer">[^]*?星奉灯火リレー/);
+    assert.ok(!footer.includes('/venues/'));
+  }
 });
 
 test('events expire at the next midnight in Japan, including month/year/leap-day boundaries',()=>{
@@ -66,13 +104,13 @@ test('an open page hides past rows and the December feature at midnight and on r
   const handlers={};
   const document={hidden:false,querySelectorAll:selector=>({'[data-event-date]':[...rows,feature],'[data-live-event-count]':[count],'[data-live-events-empty]':[empty]})[selector]||[],addEventListener:(event,fn)=>{handlers[event]=fn;}};
   vm.runInNewContext(source,{...japaneseLocale,document,window:{addEventListener:(event,fn)=>{handlers[event]=fn;}},Date:{now:()=>now},eventExpiry,eventIsCurrent,setInterval:()=>1,clearTimeout:()=>{},setTimeout:(fn,delay)=>{scheduled={fn,delay};return 1;}});
-  assert.equal(count.textContent,'4件のライブ');assert.equal(feature.hidden,false);assert.equal(scheduled.delay,1000);
+  assert.equal(count.textContent,'4件の予定');assert.equal(feature.hidden,false);assert.equal(scheduled.delay,1000);
   now+=1000;scheduled.fn();
-  assert.equal(count.textContent,'3件のライブ');assert.equal(feature.hidden,true);assert.equal(rows[2].hidden,true);assert.equal(empty.hidden,true);
+  assert.equal(count.textContent,'3件の予定');assert.equal(feature.hidden,true);assert.equal(rows[2].hidden,true);assert.equal(empty.hidden,true);
   assert.ok(scheduled.delay<=86400000,'far-future events must not exceed browser timer limits');
-  now=Date.parse('2027-01-11T15:00:00Z');handlers.pageshow();assert.equal(count.textContent,'2件のライブ');
+  now=Date.parse('2027-01-11T15:00:00Z');handlers.pageshow();assert.equal(count.textContent,'2件の予定');
   now=Date.parse('2027-02-12T15:00:00Z');handlers.visibilitychange();
-  assert.equal(count.textContent,'0件のライブ');assert.equal(empty.hidden,false);assert.ok(rows.every(row=>row.hidden));
+  assert.equal(count.textContent,'0件の予定');assert.equal(empty.hidden,false);assert.ok(rows.every(row=>row.hidden));
 });
 
 test('browser refresh replaces the list and count, retains the fan feature, and keeps visible events on a network failure',async()=>{
@@ -87,11 +125,11 @@ test('browser refresh replaces the list and count, retains the fan feature, and 
   vm.runInNewContext(source,{...japaneseLocale,document,window:{addEventListener:(event,fn)=>{handlers[event]=fn;}},Date:{now:()=>now},AbortSignal,eventExpiry,eventIsCurrent,liveEventRows:data=>liveEventRows(data,now),liveEventStatus,clearTimeout:()=>{},setTimeout:()=>1,setInterval:(fn,delay)=>{assert.equal(delay,4*60*60*1000);interval=fn;},fetch:async url=>{calls++;assert.equal(url,'/api/live-events');if(fail)throw Error('offline');return Response.json(incoming);}});
   const settled=()=>new Promise(resolve=>setImmediate(resolve));
   await settled();
-  assert.equal(count.textContent,'1件のライブ');assert.equal(rows[0].hidden,false);assert.equal(feature.hidden,false);
+  assert.equal(count.textContent,'1件の予定');assert.equal(rows[0].hidden,false);assert.equal(feature.hidden,false);
   assert.match(html,/追加のライブ/);assert.match(status.textContent,/公式サイトから自動取得/);
   handlers.pageshow();await settled();assert.equal(calls,1);
   now+=4*60*60*1000;fail=true;interval();await settled();
-  assert.equal(count.textContent,'1件のライブ');assert.match(status.textContent,/表示中の予定を残しています/);
+  assert.equal(count.textContent,'1件の予定');assert.match(status.textContent,/表示中の予定を残しています/);
   now+=4*60*60*1000;fail=false;incoming={...incoming,items:[]};interval();await settled();
-  assert.equal(count.textContent,'0件のライブ');assert.equal(empty.hidden,false);assert.equal(feature.hidden,false);
+  assert.equal(count.textContent,'0件の予定');assert.equal(empty.hidden,false);assert.equal(feature.hidden,false);
 });

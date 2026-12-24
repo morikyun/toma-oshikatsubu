@@ -1446,7 +1446,20 @@
     "text_b786b491243b": "Fit to screen",
     "text_f6c244f98893": "Close",
     "text_e53ebe3cc2d9": "Previous photo",
-    "text_589eec971784": "Next photo"
+    "text_589eec971784": "Next photo",
+    "text_4c486ce410f1": "Concerts and events ↓",
+    "text_37e38cdc1c1b": "Upcoming concerts and events",
+    "text_66a140f48018": "See Toma Source’s upcoming concerts and appearances in date order.",
+    "text_d601df10be37": "A guide to the 2027–2028 shows",
+    "text_40d652ad18e8": "Chōjigen Tripper ☆ Ishtar returns after the 2026 WHITEBURN series. Stay tuned for the new show title.",
+    "text_648663e32a1a": "Previously known as TOMA ACOUSTIC LIVE, this concert brings Toma’s voice and acoustic instruments together.",
+    "text_4ac5673255dd": "Toma’s voice and storytelling blend with the sound of Eriko Oi’s crystal bowls.",
+    "text_e16e78a75fea": "Song, spoken word, dance and crystal bowls come together on stage.",
+    "text_2c86d9d4d9ef": "The dates and locations are out. More details about the event will follow.",
+    "text_ce4c3659c06c": "Tenmarche & Talk Show",
+    "text_f251550d7ab8": "Explore handmade works and sessions at Tenmarche, then enjoy a talk with Toma.",
+    "text_153a321c7447": "There are no upcoming concerts or events listed. Check the official website for updates.",
+    "text_69078f6bef7e": "We refresh listings from the official site about every four hours. For other events, the club adds details from the organizers."
   },
   "runtime": {
     "external": " (external site, opens in a new tab)",
@@ -1582,6 +1595,9 @@
     "relayCopyFallback": "Copying was unavailable, so the text is selected. Please copy it manually.",
     "relaySelected": "Text selected",
     "relay_share_copied": "Link to the video section copied.",
-    "relay_share_copy_fallback": "If copying is unavailable, select and copy this URL."
+    "relay_share_copy_fallback": "If copying is unavailable, select and copy this URL.",
+    "liveHost": "Organized by",
+    "liveVenueTba": "Venue to be announced",
+    "liveYokohama": "Yokohama (venue to be announced)"
   }
 }

@@ -43,10 +43,10 @@ function liveDates(text) {
     return date;
   });
 }
-const liveTitle=title=>liveClean(title).replace(/^[◆◇■\s]+|[◆◇■\s]+$/g,'').replace(/\s+/g,' ');
+const liveTitle=title=>liveClean(title).replace(/^[◆◇■\s]+|[◆◇■\s]+$/g,'').replace(/\s+/g,' ').replace('テンマルシェ&トークショー','テンマルシェ＆トークショー');
 function liveSeries(title) {
   if(/white\s*burn/i.test(title))return 'whiteburn';
-  if(/acoustic/i.test(title))return 'acoustic';
+  if(/acoustic|\bKEU\b/i.test(title))return 'acoustic';
   if(/神言|kamigoto/i.test(title))return 'kamigoto';
   if(/emerald\s*tablet/i.test(title))return 'emerald-tablet';
   return liveTitle(title).toLowerCase().replace(/[\s「」『』"'◆◇・-]/g,'');
@@ -67,41 +67,62 @@ function liveField(lines,names) {
 }
 const liveStopped=text=>/(?:開催|公演)?中止|開催延期|公演延期|^延期|^終了/.test(text);
 
-export function parseOfficialLiveEvents(html,now=Date.now()) {
-  if(typeof html!=='string'||html.length>2_000_000)throw Error('INVALID_EVENT_PAGE');
-  const tree=liveTree(html),list=liveFind(tree,node=>liveClass(node,'post-list'))[0];
-  if(!list)throw Error('EVENT_LAYOUT_CHANGED');
-  const posts=liveFind(list,node=>liveClass(node,'detail'));
-  if(!posts.length) {
-    if(/(?:予定|イベント|公演).*(?:ありません|未定|準備中)|coming soon/i.test(liveText(list)))return [];
-    throw Error('EVENT_LAYOUT_CHANGED');
+// In the annual listings, dates, cities and headings can all be bold. Read the
+// location together with its date so the next city never becomes a series name.
+function liveOverview(lines) {
+  const items=[];
+  let series='';
+  for(let i=0;i<lines.length;i++) {
+    const line=lines[i];
+    if(/^[・◆◇]+$/.test(line)){
+      if(/[◆◇]/.test(line))series='';
+      continue;
+    }
+    if(/^※/.test(line))continue;
+    if(!/^20\d{2}[.\/年-]/.test(line)) {
+      if(/\p{Letter}/u.test(line)&&!/終了|中止|延期|時点/.test(line))series=liveTitle(line);
+      continue;
+    }
+    const dates=liveDates(line);
+    if(dates.length!==1||!series)throw Error('EVENT_LAYOUT_CHANGED');
+    const location=lines[++i]||'';
+    const place=livePlace(location);
+    if(!place.prefecture)throw Error('EVENT_PLACE_UNCLEAR');
+    const next=lines[i+1]||'';
+    let venue=place.venue;
+    if(!venue&&next&&!/^(?:[・◆◇]+$|※|20\d{2}[.\/年-])/.test(next))venue=lines[++i];
+    if(!venue)venue=/^(YOKOHAMA|横浜)$/i.test(location)?'横浜（会場は後日発表）':'後日発表';
+    if(liveDates(venue).length)throw Error('EVENT_PLACE_UNCLEAR');
+    items.push({date:dates[0],title:series,prefecture:place.prefecture,venue,stopped:/終了|中止|延期/.test(line)});
   }
-  const overview=[],details=[];let recognized=0;
+  return items;
+}
+
+export function parseOfficialLiveEvents(html,now=Date.now(),guestEvents=[]) {
+  if(typeof html!=='string'||html.length>2_000_000)throw Error('INVALID_EVENT_PAGE');
+  const tree=liveTree(html),list=liveFind(tree,node=>liveClass(node,'event-list')||liveClass(node,'post-list'))[0];
+  if(!list)throw Error('EVENT_LAYOUT_CHANGED');
+  const layout=liveClass(list,'event-list')
+    ? {entry:'event-entry',heading:'h2',body:'cms-content',date:'event-entry-date'}
+    : {entry:'detail',heading:'h3',body:'content',date:'time'};
+  const posts=liveFind(list,node=>liveClass(node,layout.entry));
+  if(!posts.length&&!/(?:予定|イベント|公演).*(?:ありません|未定|準備中)|coming soon/i.test(liveText(list)))throw Error('EVENT_LAYOUT_CHANGED');
+  const overview=[],details=[];
   for(const post of posts) {
-    const titleNode=liveFind(post,node=>node.tag==='h3')[0];
-    const content=liveFind(post,node=>liveClass(node,'content'))[0];
-    const timeNode=liveFind(post,node=>liveClass(node,'time'))[0];
+    const titleNode=liveFind(post,node=>node.tag===layout.heading)[0];
+    const content=liveFind(post,node=>liveClass(node,layout.body))[0];
+    const timeNode=liveFind(post,node=>liveClass(node,layout.date))[0];
     if(!titleNode||!content||!timeNode)throw Error('EVENT_LAYOUT_CHANGED');
     const title=liveTitle(liveText(titleNode)),lines=liveLines(content),header=liveClean(liveText(timeNode));
     if(/TOMA\s+EVENT\s+20\d{2}/i.test(title)) {
-      const titles=new Set(liveFind(content,node=>node.tag==='strong').map(node=>liveTitle(liveText(node))).filter(value=>/\p{Letter}/u.test(value)&&!liveDates(value).length&&!/終了|中止|延期|時点|^※/.test(value)));
-      let series='';
-      for(let i=0;i<lines.length;i++) {
-        if(titles.has(liveTitle(lines[i]))) {series=liveTitle(lines[i]);continue;}
-        if(!/^20\d{2}[.\/年-]/.test(lines[i]))continue;
-        const dates=liveDates(lines[i]);if(dates.length!==1||!series)throw Error('EVENT_LAYOUT_CHANGED');
-        recognized++;
-        const place=livePlace(lines[i+1]||'');
-        const venue=place.venue || lines[i+2] || '';
-        if(!place.prefecture||!venue||liveDates(venue).length||/^[・◆]+$/.test(venue))throw Error('EVENT_PLACE_UNCLEAR');
-        overview.push({date:dates[0],title:series,prefecture:place.prefecture,venue,stopped:/終了|中止|延期/.test(lines[i])});
-      }
+      const items=liveOverview(lines);
+      if(!items.length)throw Error('EVENT_LAYOUT_CHANGED');
+      overview.push(...items);
     } else {
       const headerDates=liveDates(header);
       const explicit=liveDates(liveField(lines,'開催日時|日程|開催日|日時'));
       const dates=explicit.length?explicit:headerDates;
       if(dates.length!==1 || (!explicit.length&&new Set(liveDates(liveText(content))).size>1))throw Error('EVENT_DATE_UNCLEAR');
-      recognized++;
       const headerPlace=livePlace(header.replace(/^20\d{2}[.\/年-]\d{1,2}[.\/月-]\d{1,2}日?\s*(?:\([^)]*\))?\s*/,'').replace(/^[■\s]*(?:\d{1,2}\/\d{1,2}\s*)?/,''));
       const venueField=liveField(lines,'開催場所|開催地|会場');
       const place=livePlace(venueField || headerPlace.venue);
@@ -112,7 +133,6 @@ export function parseOfficialLiveEvents(html,now=Date.now()) {
       details.push({date:dates[0],title,prefecture,venue,stopped,headerDate:headerDates[0]});
     }
   }
-  if(!recognized)throw Error('EVENT_LAYOUT_CHANGED');
   const merged=new Map(overview.map(event=>[liveKey(event),event]));
   for(const detail of details) {
     // A date in the labeled body supersedes a stale date in the card header.
@@ -121,12 +141,24 @@ export function parseOfficialLiveEvents(html,now=Date.now()) {
     const title=previous&&!/\d/.test(detail.title)?previous.title:detail.title;
     merged.set(liveKey(detail),{...detail,title,stopped:detail.stopped||previous?.stopped,prefecture:detail.prefecture||previous?.prefecture||'開催地未発表',venue:detail.venue||previous?.venue||'後日発表'});
   }
-  return [...merged.values()].filter(event=>!event.stopped&&eventIsCurrent(event.date,now)).map(({date,title,prefecture,venue})=>({id:'live-'+date+'-'+encodeURIComponent(liveSeries(title)),date,title,prefecture,venue})).sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,'ja'));
+  // Separately hosted appearances are maintained in the snapshot. A matching
+  // cancellation on the official site still takes priority over a guest entry.
+  for(const event of guestEvents) {
+    const key=liveKey(event);
+    if(!merged.get(key)?.stopped)merged.set(key,event);
+  }
+  return [...merged.values()]
+    .filter(event=>!event.stopped&&eventIsCurrent(event.date,now))
+    .map(({date,title,prefecture,venue,organizer})=>({
+      id:'live-'+date+'-'+encodeURIComponent(liveSeries(title)),date,title,prefecture,venue,...(organizer?{organizer}:{})
+    }))
+    .sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,'ja'));
 }
 
 export function createLiveEventsHandler(snapshot,dependencies={}) {
   const fetcher=dependencies.fetcher||fetch, now=dependencies.now||Date.now;
-  const key='official-live-events-v1';let memory=null,inflight=null;
+  const guestEvents=snapshot.items.filter(item=>item.organizer);
+  const key='official-live-events:'+snapshot.checkedAt;let memory=null,inflight=null;
   async function refresh(env) {
     let cached=memory;
     if(!cached||cached.retryAt<=now()) {try {cached=await env.YOUTUBE_CACHE?.get(key,'json')||cached;}catch{}}
@@ -136,7 +168,7 @@ export function createLiveEventsHandler(snapshot,dependencies={}) {
     try {
       const response=await fetcher(LIVE_EVENT_URL,{signal:AbortSignal.timeout(12000),redirect:'error',headers:{Accept:'text/html'}});
       if(!response.ok)throw Error('EVENT_SOURCE_UNAVAILABLE');
-      const items=parseOfficialLiveEvents(await response.text(),now());
+      const items=parseOfficialLiveEvents(await response.text(),now(),guestEvents);
       data={items,sourceUrl:LIVE_EVENT_URL,checkedAt:new Date(now()).toISOString(),mode:'official',stale:false};
     } catch {
       data={items:previous.items||[],sourceUrl:LIVE_EVENT_URL,checkedAt:previous.checkedAt||null,mode:'unavailable',stale:true};
