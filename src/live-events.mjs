@@ -5,6 +5,33 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;',
 const external = (url,label,cls='text-link') => `<a class="${cls}" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
 const weekday = date => new Intl.DateTimeFormat('ja-JP',{weekday:'short',timeZone:'Asia/Tokyo'}).format(new Date(date+'T12:00:00+09:00'));
 
+export function countdownToma(now=Date.now()) {
+  const deadline='2026-12-30';
+  const end='2027-01-01T00:15:00+09:00';
+  if(now>=Date.parse(end))return '';
+  return `<section class="container countdown-toma" id="countdown-toma" aria-labelledby="countdown-title" data-event-until="${end}" hidden>
+    <div class="countdown-show">
+      <p class="countdown-label"><span>年越し配信特集</span> <span>2026 → 2027</span></p>
+      <h2 id="countdown-title" translate="no">COUNT DOWN TOMA！</h2>
+      <p class="countdown-time"><time datetime="2026-12-31T23:30:00+09:00">12月31日（木）23:30</time> <span>〜 <time datetime="${end}">1月1日（金）0:15</time></span></p>
+      <p class="countdown-note">日本時間・予定／どなたでも無料</p>
+      <p>大みそかの夜、とおまさんと一緒に年を越しませんか？<br>視聴用のURLは後日発表されます。</p>
+      ${external('https://ameblo.jp/tomastaff/entry-12988368876.html','公式スタッフブログで詳細を見る')}
+    </div>
+    <div class="countdown-bell">
+      <h3><svg aria-hidden="true" viewBox="0 0 54 52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="26" cy="7" r="3"/><path d="M12 33v-9a14 14 0 0 1 28 0v9l4 7H8zM12 33h28M13 21h26M21 41a5 5 0 0 0 10 0"/>
+        <path d="M26 24v6m-3-3h6M6 10v8m-4-4h8M46 4v10m-5-5h10M45 22l3 3m-3 4 5 2"/>
+      </svg><span>特別企画「とおまの鐘」</span></h3>
+      <p>「とおまさんに、こんなことをやってほしい！」あなたのアイデアや、一緒に叶えたい夢を、配信中にとおまさんが審査します。</p>
+      ${eventIsCurrent(deadline,now)?`<div class="countdown-entry" data-event-date="${deadline}" hidden>
+        <p><strong>応募締切</strong> <time datetime="${deadline}T23:59:00+09:00">12月30日（水）23:59（日本時間）</time></p>
+        ${external('https://forms.gle/UthCv34D8wFpUQDL6','アイデアを応募する','button')}
+      </div>`:''}
+    </div>
+  </section>`;
+}
+
 export function liveEventSection(data, now=Date.now()) {
   const rows=(data.items || []).filter(event=>eventIsCurrent(event.date,now)).sort((a,b)=>a.date.localeCompare(b.date));
   const source=data.sourceUrl || 'https://source-toma.earth/event/';
@@ -16,15 +43,15 @@ export function liveEventSection(data, now=Date.now()) {
     <dl>
       <div><dt><a class="term-link" href="/words/#ishtar">TOMA LIVE 2027-2028</a></dt>
         <dd>2026年の「WHITEBURN」に続く、超次元トリッパー☆イシュタールのライブです。新しいタイトルは、これからのお楽しみ。</dd></div>
-      <div><dt><a class="term-link" href="/words/#acoustic">KEU</a></dt>
+      <div><dt><a class="term-link" href="/words/#keu">KEU</a></dt>
         <dd>これまで「TOMA ACOUSTIC LIVE」と呼ばれてきた、歌声と楽器の響きを楽しむライブです。</dd></div>
       <div><dt><a class="term-link" href="/words/#emerald">EMERALD TABLET LIVE</a></dt>
         <dd>とおまさんの声や語りに、大井映理子さんのクリスタルボウルの音が重なります。</dd></div>
       <div><dt><a class="term-link" href="/words/#kamigoto">神言 -kamigoto-</a></dt>
         <dd>歌と言葉、舞、クリスタルボウルの音がひとつになるステージです。</dd></div>
-      <div><dt>KAMIORI</dt>
+      <div><dt><a class="term-link" href="/words/#kamiori">KAMIORI</a></dt>
         <dd>日程と開催地が発表されました。どんなイベントになるか、続報をお楽しみに。</dd></div>
-      <div><dt><a class="term-link" href="/words/#tenmarche">テンマルシェ＆トークショー</a></dt>
+      <div><dt><a class="term-link" href="/words/#tenmarche-talk">テンマルシェ＆トークショー</a></dt>
         <dd>出店者の作品やセッションに出会えるテンマルシェと、とおまさんのトークショーを一緒に楽しめる企画です。</dd></div>
     </dl>
   </details>

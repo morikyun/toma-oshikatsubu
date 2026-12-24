@@ -104,7 +104,7 @@ export function relayPage() {
   </section>
   <nav class="container relay-jumps" aria-label="リレーのページ内メニュー">
     <a href="#how-to">参加方法</a><a href="#relay-template">投稿文を作る</a><a href="#examples">コピー用の見本</a><a href="#gather">Facebookグループ</a>
-    <a href="#relay-setlist">セットリスト</a><a href="#relay-talks">対談動画</a><a href="#relay-stream">12/16の公式配信</a><a href="#relay-digest">ライブ写真</a>
+    <a href="#divine-link-project">12/29の特別配信</a><a href="#relay-setlist">セットリスト</a><a href="#relay-talks">対談動画</a><a href="#relay-stream">12/16の公式配信</a><a href="#relay-digest">ライブ写真</a>
   </nav>
   <section class="container relay-section" id="how-to"><div class="relay-heading"><p class="relay-kicker">HOW TO JOIN</p><h2>バトンは、誰でも受け取れます。</h2><p>今回からの参加も大歓迎。誰かに指名されたり、次の人を指名したりする必要はありません。</p></div><ol class="relay-steps">
     <li><span class="relay-step-icon" aria-hidden="true">♡</span><h3>ひとつ、思い出してみる。</h3><p>帰り道に口ずさんだ曲は？ もう一度見たい場面は？ 「最高だった！」のひとことでも大丈夫。</p></li>
@@ -158,6 +158,31 @@ export function relayPage() {
       <p class="relay-small">リレーは、入部前でもいつものSNSから参加できます。</p>
     </section>
   </div><aside class="relay-platform-note"><h3>いつもの場所で、大丈夫。</h3><dl><div><dt>Facebook</dt><dd>部員の方はグループでコメント。自分のタイムラインへの投稿でも。</dd></div><div><dt>アメブロ</dt><dd>記事にひとこと。共通タグは投稿画面のハッシュタグ設定へ。</dd></div><div><dt>X</dt><dd>ひとことポスト。見かけた投稿を引用してつないでも。</dd></div><div><dt>Instagram / TikTok</dt><dd>写真や短い動画に、自分の言葉と共通タグを添えて。</dd></div></dl></aside></section>
+  <section class="container relay-stream relay-divine" id="divine-link-project" aria-labelledby="divine-link-title">
+    <div class="relay-stream-copy">
+      <p class="relay-kicker">ライブ後の特別配信</p>
+      <h2 id="divine-link-title">4時間半の読み解き、その続き。</h2>
+      <p class="relay-stream-date"><span>配信日時</span><time datetime="2026-12-29T21:00:00+09:00">2026.12.29（火）21:00〜</time><small>日本時間</small></p>
+      <p>「私とご縁のある神様って、どんな神様？」</p>
+      <p>WHITEBURN 5を前に、とおまさんと「IQM三ツ星レストラン」のみなさんが、参加者一人ひとりと神様とのご縁を読み解いた「DIVINE LINK PROJECT」。</p>
+      <p>生配信は、なんと4時間半！ それでも順番が回ってこなかった方のために、ライブを終えたあと、特別に続きを届けてくれることになりました。</p>
+      <div class="relay-actions">
+        ${external('https://www.youtube.com/watch?v=rG4ga2traOE','YouTubeで配信ページを開く','button relay-button')}
+        ${external('https://ameblo.jp/zhenxizhenhua/entry-12988316072.html','神山真希さんの予告を読む','relay-text-link')}
+      </div>
+    </div>
+    <div class="relay-stream-video">
+      <div class="youtube-player"><iframe translate="no" src="https://www.youtube-nocookie.com/embed/rG4ga2traOE?autoplay=0&amp;playsinline=1" title="DIVINE LINK PROJECT　coming soon！" width="560" height="315" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <p class="relay-video-title" translate="no">DIVINE LINK PROJECT</p>
+      <p class="relay-stream-channel"><span>配信チャンネル：</span><span translate="no">神山真希</span></p>
+      <details>
+        <summary>「DIVINE LINK PROJECT」って？</summary>
+        <p>ご縁のある神様の名前や物語を知って、そこからどんな関係を育てていくかを楽しむ企画です。</p>
+        ${external('https://ameblo.jp/tomasource/entry-12987911038.html','とおまさんが語る企画のはじまり','relay-text-link')}
+        ${external('https://ameblo.jp/zhenxizhenhua/entry-12987877312.html','前回の読み解き企画について読む','relay-text-link')}
+      </details>
+    </div>
+  </section>
   <section class="container relay-stream relay-setlist" id="relay-setlist" aria-labelledby="relay-setlist-title">
     <div class="relay-stream-copy"><p class="relay-kicker">ひたかみさんのプレイリスト</p><h2 id="relay-setlist-title">あの夜の曲を、もう一度。</h2>
       <p>とおまさんの配信で公開された12/22のセットリストを、ひたかみさんがYouTubeのプレイリストにまとめてくださいました。</p>

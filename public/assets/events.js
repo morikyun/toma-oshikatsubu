@@ -1,5 +1,5 @@
 import {translate,localizeFragment,localPath} from './i18n.js?v=i18n-zh-20261125';
-import {eventExpiry,eventIsCurrent} from './event-dates.js';
+import {eventExpiry} from './event-dates.js';
 import {liveEventRows,liveEventStatus} from './live-event-views.js?v=events-20261224';
 
 let timer,lastRefresh=-Infinity,refreshing=false;
@@ -7,17 +7,22 @@ let timer,lastRefresh=-Infinity,refreshing=false;
 function update() {
   clearTimeout(timer);
   const now = Date.now();
-  const entries = [...document.querySelectorAll('[data-event-date]')];
+  const entries = [...document.querySelectorAll('[data-event-date]'),...document.querySelectorAll('[data-event-until]')];
   const rows = entries.filter(element => element.hasAttribute('data-live-event-row'));
-  for (const element of entries) element.hidden = !eventIsCurrent(element.dataset.eventDate,now);
+  let upcomingExpiry=Infinity;
+  for (const element of entries) {
+    const {eventUntil,eventDate}=element.dataset;
+    const end=eventUntil?Date.parse(eventUntil):eventExpiry(eventDate);
+    element.hidden=!(now<end);
+    if(now<end)upcomingExpiry=Math.min(upcomingExpiry,end);
+  }
   const count = rows.filter(element => !element.hidden).length;
   document.querySelectorAll('[data-live-event-count]').forEach(element => {
     element.textContent = translate(count + '件の予定');
     element.hidden = false;
   });
   document.querySelectorAll('[data-live-events-empty]').forEach(element => { element.hidden = count > 0; });
-  const upcomingExpiry = Math.min(...entries.map(element => eventExpiry(element.dataset.eventDate)).filter(time => time > now));
-  // Check at midnight, and at least daily to stay within browser timer limits.
+  // Recheck at the next deadline, and at least daily to stay within timer limits.
   if (Number.isFinite(upcomingExpiry)) timer = setTimeout(update,Math.min(upcomingExpiry - now,24 * 60 * 60 * 1000));
 }
 

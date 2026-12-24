@@ -36,7 +36,7 @@ test('English pages retain all glossary anchors and translated search text',asyn
   const magnetic=cards.find(n=>get(n,'id')==='magnetic-pole-program');
   assert.match(get(magnetic,'data-search'),/Magnetic Pole Adjustment Program/);
   assert.match(get(magnetic,'data-search'),/磁極調整プログラム/);
-  assert.ok(html.includes('61 glossary entries'));
+  assert.ok(html.includes(`${terms.length} glossary entries`));
   let heading='';walk(parse(html),node=>{if(node.tagName==='h1')walk(node,n=>{if(n.nodeName==='#text')heading+=n.value;});});
   assert.equal(heading,'A little glossary.');
 });
