@@ -1645,6 +1645,9 @@
     "liveShowing": "共{total}场，显示{count}场",
     "liveExpand": "查看其余{count}场",
     "liveCollapse": "只看最近的{count}场",
-    "liveVenueDetails": "演出详情"
+    "liveVenueDetails": "演出详情",
+    "wakayamaScale": "首次走进千人规模的会场。",
+    "wakayamaInvitation": "亲身参与这场奇迹，",
+    "wakayamaSwirl": "感受能量的漩涡！"
   }
 }

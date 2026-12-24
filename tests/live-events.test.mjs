@@ -102,6 +102,20 @@ test('only the December 22 WHITEBURN concert links to the relay, including refre
   assert.ok(!liveEventRows({items:[concert]},Date.parse('2026-12-23T00:00:00+09:00')).includes('href="/schedule/toma-relay/"'));
 });
 
+test('only the July 7 Wakayama show gets the spotlight, through the end of the day in Japan',()=>{
+  const end=eventExpiry('2027-07-07');
+  const concert=snapshot.items.find(item=>item.date==='2027-07-07');
+  const items=[{...concert,id:'refresh'},{...concert,id:'different-day',date:'2027-07-08'},
+    {...concert,id:'different-title',title:'神言 -kamigoto-'}];
+  const listing=liveEventSection({items},end-1);
+  assert.doesNotMatch(listing,/wakayama-jump|日程を見る/);
+  assert.equal(listing.match(/class="wakayama-bubble"/g)?.length,1);
+  const row=listing.match(/<li [^>]*data-event-id="refresh"[^>]*>[\s\S]*?<\/li>/)[0];
+  assert.ok(row.replace(/<[^>]+>/g,'').includes('初の1000人規模へ。この奇跡の当事者となり渦を体感せよ！'));
+  assert.ok(liveEventRows({items},end-1).includes(row));
+  assert.doesNotMatch(liveEventSection({items},end),/wakayama-bubble/);
+});
+
 test('Okinawa and Wakayama have separate glossary and venue links, even with refreshed IDs',()=>{
   const now=Date.parse('2026-12-24T00:00:00+09:00');
   const listing=liveEventSection(snapshot,now);

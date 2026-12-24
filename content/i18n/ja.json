@@ -1645,6 +1645,9 @@
     "liveShowing": "全{total}件中{count}件を表示",
     "liveExpand": "残り{count}件を表示",
     "liveCollapse": "直近の{count}件に戻す",
-    "liveVenueDetails": "公演の詳細"
+    "liveVenueDetails": "公演の詳細",
+    "wakayamaScale": "初の1000人規模へ。",
+    "wakayamaInvitation": "この奇跡の当事者となり",
+    "wakayamaSwirl": "渦を体感せよ！"
   }
 }

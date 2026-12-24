@@ -1,6 +1,6 @@
 import {translate,localizeFragment} from './i18n.js?v=i18n-zh-20261125';
 import {eventExpiry,comparePrefectures} from './event-dates.js?v=places-20261225';
-import {liveEventRows,liveEventStatus} from './live-event-views.js?v=places-glossary-20261225';
+import {liveEventRows,liveEventStatus} from './live-event-views.js?v=wakayama-inline-20261225';
 
 let timer,lastRefresh=-Infinity,refreshing=false;
 const first=selector=>document.querySelectorAll(selector)[0];

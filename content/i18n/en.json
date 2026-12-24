@@ -1645,6 +1645,9 @@
     "liveShowing": "Showing {count} of {total} events",
     "liveExpand": "Show {count} more",
     "liveCollapse": "Show only the next {count} events",
-    "liveVenueDetails": "Show details"
+    "liveVenueDetails": "Show details",
+    "wakayamaScale": "A first for Toma — nearly 1,000 seats",
+    "wakayamaInvitation": "Be part of this miracle.",
+    "wakayamaSwirl": "Feel the energy swirl!"
   }
 }

@@ -50,17 +50,30 @@ function liveEventTitle(event,key) {
   return id?showTermLink(id,title,'live-title-link'):title;
 }
 
-function venueDetails(event) {
+function venuePage(event) {
   // Match the day and title, not the ID supplied by the refreshed feed.
   const name=event.title.normalize('NFKC').replace(/\s+/g,'');
-  let venueUrl;
   if(event.date==='2027-01-11'&&name.includes('八千代むすび'))
-    venueUrl='https://toka-baton.pages.dev/venues/2027-okinawa/';
+    return '2027-okinawa';
   if(event.date==='2027-07-07'&&name.includes('マワリテメクル星奉'))
-    venueUrl='https://toka-baton.pages.dev/venues/2027-wakayama/';
-  if(!venueUrl)return '';
-  return `<a class="text-link live-venue-link" href="${venueUrl}" target="_blank" rel="noopener noreferrer">公演の詳細 <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
+    return '2027-wakayama';
 }
+function venueDetails(page) {
+  if(!page)return '';
+  return `<a class="text-link live-venue-link" href="https://toka-baton.pages.dev/venues/${page}/" target="_blank" rel="noopener noreferrer">公演の詳細 <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
+}
+
+const wakayamaBubble=`<span class="wakayama-bubble">
+      <svg aria-hidden="true" width="68" height="62" viewBox="0 0 72 66" fill="none">
+        <g stroke="currentColor" stroke-linecap="round" transform="rotate(-27 36 34)">
+          <path d="M69 35C69 52 29 58 10 45S12 17 39 18 69 37 47 42 15 33 30 29" stroke-width="1.6"/>
+          <path d="M6 29C9 14 51 8 62 24M10 42C18 48 45 50 60 39M22 31C23 22 50 21 50 30" opacity=".65"/>
+        </g>
+        <path fill="currentColor" d="M37 19Q38 31 49 32Q38 34 37 46Q35 34 25 32Q35 31 37 19ZM14 10Q15 16 20 17Q15 18 14 24Q13 18 8 17Q13 16 14 10ZM60 44Q61 51 67 52Q61 53 60 60Q59 53 53 52Q59 51 60 44Z"/>
+        <circle cx="49" cy="7" r="1.6" fill="currentColor"/><circle cx="24" cy="59" r="1.6" fill="currentColor"/>
+      </svg>
+      <span><small>初の1000人規模へ。</small><strong><span>この奇跡の当事者となり</span><span>渦を体感せよ！</span></strong></span>
+    </span>`;
 
 export function liveEventRows(data={},now=Date.now()) {
   const seen=new Set();
@@ -69,14 +82,16 @@ export function liveEventRows(data={},now=Date.now()) {
     .filter(event=>{const key=event.id||event.date+event.title;if(seen.has(key))return false;seen.add(key);return true;})
     .map(event=>{
       const venue=liveEscape(event.venue);
+      const page=venuePage(event);
       const pending=event.venue==='後日発表'||event.venue==='横浜（会場は後日発表）';
       const source=event.organizer
         ? `<p class="live-event-organizer"><span>主催</span> <bdi translate="no">${liveEscape(event.organizer)}</bdi></p>`
         : `<a class="text-link live-event-link" href="https://source-toma.earth/event/" target="_blank" rel="noopener noreferrer">公式の案内 <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
       const {key,label}=eventSeries(event.title);
       return `<li class="live-event-row" data-live-event-row data-event-id="${liveEscape(event.id)}" data-event-place="${liveEscape(event.prefecture)}" data-event-series="${liveEscape(label)}" data-event-date="${event.date}" hidden>
+    ${page==='2027-wakayama'?wakayamaBubble:''}
     <time class="live-event-date" datetime="${event.date}"><span>${event.date.slice(0,4)}</span><strong>${event.date.slice(5).replace('-','.')}</strong><small>${new Intl.DateTimeFormat('ja-JP',{weekday:'short',timeZone:'Asia/Tokyo'}).format(new Date(event.date+'T12:00:00+09:00'))}曜日</small></time>
-    <div class="live-event-detail">${eventSymbol(key)}<h3>${liveEventTitle(event,key)}</h3><p><span class="live-event-prefecture">${liveEscape(event.prefecture)}</span><span${pending?'':' translate="no"'}>${venue}</span>${venueDetails(event)}</p></div>
+    <div class="live-event-detail">${eventSymbol(key)}<h3>${liveEventTitle(event,key)}</h3><p><span class="live-event-prefecture">${liveEscape(event.prefecture)}</span><span${pending?'':' translate="no"'}>${venue}</span>${venueDetails(page)}</p></div>
     ${source}
   </li>`;}).join('');
 }
