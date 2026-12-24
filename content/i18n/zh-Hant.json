@@ -1500,7 +1500,9 @@
     "text_f05609e12176": "舉辦地點",
     "text_965f74af848d": "演出名稱",
     "text_15b73d0d4c8b": "清除篩選",
-    "text_e7bcb4ebdffa": "沒有符合條件的活動，請更換舉辦地點或演出名稱。"
+    "text_e7bcb4ebdffa": "沒有符合條件的活動，請更換舉辦地點或演出名稱。",
+    "text_5dffe550867c": "可依舉辦地點或演出名稱查找總水とおま的演出行程。點選有底線的演出名稱，即可在本頁查看介紹。",
+    "text_3bdb63a6bd97": "繼 2026 年「WHITEBURN」之後的系列演出。新標題敬請期待。"
   },
   "runtime": {
     "external": "（外部網站，在新分頁中開啟）",
@@ -1642,6 +1644,7 @@
     "liveYokohama": "橫濱（場地待公布）",
     "liveShowing": "共{total}場，顯示{count}場",
     "liveExpand": "查看其餘{count}場",
-    "liveCollapse": "只看最近的{count}場"
+    "liveCollapse": "只看最近的{count}場",
+    "liveVenueDetails": "演出詳情"
   }
 }

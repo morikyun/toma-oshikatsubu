@@ -1,6 +1,6 @@
 import {translate,localizeFragment} from './i18n.js?v=i18n-zh-20261125';
-import {eventExpiry} from './event-dates.js';
-import {liveEventRows,liveEventStatus} from './live-event-views.js?v=filters-20261225';
+import {eventExpiry,comparePrefectures} from './event-dates.js?v=places-20261225';
+import {liveEventRows,liveEventStatus} from './live-event-views.js?v=places-glossary-20261225';
 
 let timer,lastRefresh=-Infinity,refreshing=false;
 const first=selector=>document.querySelectorAll(selector)[0];
@@ -10,8 +10,24 @@ const clear=first('[data-live-clear]'),expand=first('[data-live-expand]');
 const limit=6;
 let current=[],matches=[],expanded=false;
 
-function syncOptions(select,values,format) {
-  const next=[...new Set(values.filter(Boolean))].sort((a,b)=>format(a).localeCompare(format(b),document.documentElement.lang));
+// Delegate to the section so the same handler works after an API refresh.
+first('#live-events')?.addEventListener('click',event=>{
+  if(event.target.matches('dialog.live-note')){
+    event.target.close();
+    return;
+  }
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const link=event.target.closest('[data-live-term]');
+  if(!link)return;
+  const dialog=document.getElementById('live-note-'+link.dataset.liveTerm);
+  if(!dialog?.showModal)return;
+  event.preventDefault();
+  dialog.showModal();
+  dialog.scrollTop=0;
+});
+
+function syncOptions(select,values,format,compare) {
+  const next=[...new Set(values.filter(Boolean))].sort(compare);
   if(select.options.length===next.length+1&&next.every((value,i)=>select.options[i+1].value===value))return;
   const previous=select.value;
   select.replaceChildren(select.options[0],...next.map(value=>new Option(format(value),value)));
@@ -84,8 +100,8 @@ function update() {
   // Rebuild the choices from every unexpired row, including the folded dates.
   current=rows.filter(row=>!row.hidden);
   if(filters) {
-    syncOptions(place,current.map(row=>row.dataset.eventPlace),translate);
-    syncOptions(series,current.map(row=>row.dataset.eventSeries),name=>name);
+    syncOptions(place,current.map(row=>row.dataset.eventPlace),translate,comparePrefectures);
+    syncOptions(series,current.map(row=>row.dataset.eventSeries),name=>name,(a,b)=>a.localeCompare(b,document.documentElement.lang));
   }
   displayEvents();
   document.querySelectorAll('[data-live-events-empty]').forEach(element => { element.hidden = current.length > 0; });

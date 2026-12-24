@@ -1,5 +1,5 @@
 import {eventIsCurrent} from '../public/assets/event-dates.js';
-import {eventSymbol,liveEventRows,liveEventStatus} from '../public/assets/live-event-views.js';
+import {eventSymbol,liveEventRows,liveEventStatus,showTermLink,showTerms} from '../public/assets/live-event-views.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const external = (url,label,cls='text-link') => `<a class="${cls}" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
@@ -32,25 +32,49 @@ export function countdownToma(now=Date.now()) {
   </section>`;
 }
 
-export function liveEventSection(data, now=Date.now()) {
+function liveTermDialogs(termIndex) {
+  // Include all supported terms so newly fetched concerts can use the same dialogs.
+  return Object.entries(showTerms).flatMap(([key,ids])=>ids.map(id=>{
+    const term=termIndex.get(id);
+    if(!term)return '';
+    return `<dialog class="live-note" id="live-note-${id}" aria-labelledby="live-note-${id}-title">
+      <div class="live-note-body">
+        <form method="dialog" class="live-note-top">
+          <span>ことばの案内帳</span>
+          <button type="submit" autofocus>閉じる <span aria-hidden="true">×</span></button>
+        </form>
+        <div class="live-note-copy">
+          <div class="live-note-heading">${eventSymbol(key)}<h2 id="live-note-${id}-title">${escape(term.name)}</h2></div>
+          ${term.reading?`<p class="live-note-reading">${escape(term.reading)}</p>`:''}
+          <p class="live-note-summary">${escape(term.summary)}</p>
+          ${term.detail.split('\n\n').map(p=>`<p>${escape(p)}</p>`).join('')}
+          ${term.context?`<div class="term-context"><h3>見かける場面</h3><p>${escape(term.context)}</p></div>`:''}
+          ${external(term.source,escape(term.sourceLabel))}
+        </div>
+      </div>
+    </dialog>`;
+  })).join('');
+}
+
+export function liveEventSection(data, now=Date.now(), termIndex=new Map()) {
   const source=data.sourceUrl || 'https://source-toma.earth/event/';
   return `<section class="container live-events-section" id="live-events" aria-labelledby="live-events-title">
   <div class="section-heading"><div><p class="eyebrow">ON STAGE</p><h2 id="live-events-title">今後のライブ・イベント</h2></div></div>
-  <p class="section-lead">總水とおまさんの出演予定を、開催地や公演名から探せます。</p>
+  <p class="section-lead">總水とおまさんの出演予定を、開催地や公演名から探せます。下線のある公演名を押すと、解説が開きます。</p>
   <details class="live-event-guide">
     <summary>2027–2028年の公演名ガイド</summary>
     <dl>
-      <div><dt>${eventSymbol('live')}<a class="term-link" href="/words/#ishtar">TOMA LIVE 2027-2028</a></dt>
-        <dd>2026年の「WHITEBURN」に続く、超次元トリッパー☆イシュタールのライブです。新しいタイトルは、これからのお楽しみ。</dd></div>
-      <div><dt>${eventSymbol('acoustic')}<a class="term-link" href="/words/#keu">KEU</a></dt>
+      <div><dt>${eventSymbol('live')}${showTermLink('toma-live','TOMA LIVE 2027-2028')}</dt>
+        <dd>${showTermLink('ishtar','超次元トリッパー☆イシュタール')}のライブです。2026年の「WHITEBURN」に続く新しいタイトルは、これからのお楽しみ。</dd></div>
+      <div><dt>${eventSymbol('acoustic')}${showTermLink('keu','KEU')}</dt>
         <dd>これまで「TOMA ACOUSTIC LIVE」と呼ばれてきた、歌声と楽器の響きを楽しむライブです。</dd></div>
-      <div><dt>${eventSymbol('emerald')}<a class="term-link" href="/words/#emerald">EMERALD TABLET LIVE</a></dt>
+      <div><dt>${eventSymbol('emerald')}${showTermLink('emerald','EMERALD TABLET LIVE')}</dt>
         <dd>とおまさんの声や語りに、大井映理子さんのクリスタルボウルの音が重なります。</dd></div>
-      <div><dt>${eventSymbol('kamigoto')}<a class="term-link" href="/words/#kamigoto">神言 -kamigoto-</a></dt>
+      <div><dt>${eventSymbol('kamigoto')}${showTermLink('kamigoto','神言 -kamigoto-')}</dt>
         <dd>歌と言葉、舞、クリスタルボウルの音がひとつになるステージです。</dd></div>
-      <div><dt>${eventSymbol('kamiori')}<a class="term-link" href="/words/#kamiori">KAMIORI</a></dt>
+      <div><dt>${eventSymbol('kamiori')}${showTermLink('kamiori','KAMIORI')}</dt>
         <dd>日程と開催地が発表されました。どんなイベントになるか、続報をお楽しみに。</dd></div>
-      <div><dt>${eventSymbol('marche')}<a class="term-link" href="/words/#tenmarche-talk">テンマルシェ＆トークショー</a></dt>
+      <div><dt>${eventSymbol('marche')}${showTermLink('tenmarche-talk','テンマルシェ＆トークショー')}</dt>
         <dd>出店者の作品やセッションに出会えるテンマルシェと、とおまさんのトークショーを一緒に楽しめる企画です。</dd></div>
     </dl>
   </details>
@@ -71,6 +95,7 @@ export function liveEventSection(data, now=Date.now()) {
   <p class="schedule-empty" data-live-no-match hidden>この条件に合う予定はありません。開催地か公演名を変えてみてください。</p>
   <p class="schedule-empty" data-live-events-empty hidden>現在、掲載中のライブ・イベントはありません。新しい予定は公式サイトでご確認ください。</p>
   <noscript><p class="fine">ライブ予定の一覧にはJavaScriptを使用しています。最新の予定は下の公式サイトからご覧いただけます。</p></noscript>
+  ${liveTermDialogs(termIndex)}
   <div class="live-event-source"><div><p class="fine" data-live-event-status aria-live="polite">${liveEventStatus(data)}</p><p class="fine">公式サイトの予定は約4時間ごとに更新します。他の主催者による公演は、主催者の案内をもとに推し活部が掲載しています。</p></div>${external(source,'公式イベント一覧を見る')}</div>
   </section>`;
 }

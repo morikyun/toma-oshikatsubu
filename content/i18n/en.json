@@ -1500,7 +1500,9 @@
     "text_f05609e12176": "Location",
     "text_965f74af848d": "Show",
     "text_15b73d0d4c8b": "Clear filters",
-    "text_e7bcb4ebdffa": "No events match these filters. Try a different location or show."
+    "text_e7bcb4ebdffa": "No events match these filters. Try a different location or show.",
+    "text_5dffe550867c": "Find Toma Source’s upcoming appearances by location or show. Select an underlined title to read about the show here.",
+    "text_3bdb63a6bd97": "’s next live series follows WHITEBURN (2026). Stay tuned for the new title."
   },
   "runtime": {
     "external": " (external site, opens in a new tab)",
@@ -1642,6 +1644,7 @@
     "liveYokohama": "Yokohama (venue to be announced)",
     "liveShowing": "Showing {count} of {total} events",
     "liveExpand": "Show {count} more",
-    "liveCollapse": "Show only the next {count} events"
+    "liveCollapse": "Show only the next {count} events",
+    "liveVenueDetails": "Show details"
   }
 }

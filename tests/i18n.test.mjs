@@ -8,6 +8,7 @@ import {localizePage,collectMessages,walk} from '../src/localization.mjs';
 import * as video from '../public/assets/youtube-views.js';
 import {blogArticles,blogStatus} from '../public/assets/blog-views.js';
 import {liveEventRows,liveEventStatus} from '../public/assets/live-event-views.js';
+import {LIVE_PREFECTURES,comparePrefectures} from '../public/assets/event-dates.js';
 const read=async name=>JSON.parse(await fs.readFile(new URL('../content/'+name+'.json',import.meta.url),'utf8'));
 const [ja,en,terms,snapshot,blogSnapshot,liveEvents]=await Promise.all(['i18n/ja','i18n/en','terms','youtube-snapshot','blog-snapshot','live-events'].map(read));
 const catalogs=Object.fromEntries(await Promise.all(locales.map(async locale=>[locale.code,await read('i18n/'+locale.code)])));
@@ -95,6 +96,19 @@ test('Chinese pages retain all terms, Japanese search aliases, forms and origina
     assert.ok(!schedule.includes('autoplay=1'));
     const policy=await fs.readFile(new URL('../dist'+locale.prefix+'/privacy/index.html',import.meta.url),'utf8');
     assert.ok(policy.includes('もり かずひろ(もりきゅん)'));
+  }
+});
+
+test('fan filters keep prefecture code order even when the labels are translated',async()=>{
+  assert.equal(new Set(LIVE_PREFECTURES).size,47);
+  assert.deepEqual(['沖縄','富山','大阪','北海道','東京','海外','埼玉'].sort(comparePrefectures),
+    ['北海道','埼玉','東京','富山','大阪','沖縄','海外']);
+  const channels=await read('channels');
+  const expected=['all',...new Set(channels.map(c=>c.prefecture).filter(Boolean).sort(comparePrefectures))];
+  for(const locale of locales) {
+    const html=await fs.readFile(new URL(`../dist${locale.prefix}/videos/index.html`,import.meta.url),'utf8');
+    const picker=html.match(/<select data-prefecture-filter[^>]*>([^]*?)<\/select>/)[1];
+    assert.deepEqual([...picker.matchAll(/<option value="([^"]*)"/g)].map(m=>m[1]),expected);
   }
 });
 

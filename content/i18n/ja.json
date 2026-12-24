@@ -1500,7 +1500,9 @@
     "text_f05609e12176": "開催地",
     "text_965f74af848d": "公演名",
     "text_15b73d0d4c8b": "絞り込みを解除",
-    "text_e7bcb4ebdffa": "この条件に合う予定はありません。開催地か公演名を変えてみてください。"
+    "text_e7bcb4ebdffa": "この条件に合う予定はありません。開催地か公演名を変えてみてください。",
+    "text_5dffe550867c": "總水とおまさんの出演予定を、開催地や公演名から探せます。下線のある公演名を押すと、解説が開きます。",
+    "text_3bdb63a6bd97": "のライブです。2026年の「WHITEBURN」に続く新しいタイトルは、これからのお楽しみ。"
   },
   "runtime": {
     "external": "（外部サイト・新しいタブ）",
@@ -1642,6 +1644,7 @@
     "liveYokohama": "横浜（会場は後日発表）",
     "liveShowing": "全{total}件中{count}件を表示",
     "liveExpand": "残り{count}件を表示",
-    "liveCollapse": "直近の{count}件に戻す"
+    "liveCollapse": "直近の{count}件に戻す",
+    "liveVenueDetails": "公演の詳細"
   }
 }

@@ -1,4 +1,4 @@
-import {eventIsCurrent} from './event-dates.js';
+import {eventIsCurrent} from './event-dates.js?v=places-20261225';
 
 const liveEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Group tours only in the picker. Preserve the full title and year in each row.
@@ -31,19 +31,35 @@ export function eventSymbol(key) {
   return `<span class="show-mark show-mark-${key}" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${motifs[key]}"/></svg></span>`;
 }
 
-function liveEventTitle(event) {
+// One filter can cover several names. Open the entry that matches the actual billing.
+export const showTerms={
+  live:['toma-live','whiteburn','ishtar'],acoustic:['acoustic','keu'],
+  kamimusubi:['kamimusuhi'],kamigoto:['kamigoto'],emerald:['emerald'],
+  kamiori:['kamiori'],marche:['tenmarche-talk']
+};
+export function showTermLink(id,label,cls='term-link') {
+  return `<a class="${cls}" href="/words/#${id}" data-live-term="${id}" aria-haspopup="dialog">${label}</a>`;
+}
+function liveEventTitle(event,key) {
+  const title=`<bdi translate="no">${liveEscape(event.title)}</bdi>`;
+  const name=event.title.normalize('NFKC');
+  if(event.date==='2026-12-22'&&/WHITE\s*BURN/i.test(name))
+    return `<a class="live-event-relay" href="/schedule/toma-relay/">${title} <span aria-hidden="true">→</span></a>`;
+  const id=key==='live'&&/WHITE\s*BURN/i.test(name)?'whiteburn'
+    :key==='acoustic'&&/\bKEU\b/i.test(name)?'keu':showTerms[key]?.[0];
+  return id?showTermLink(id,title,'live-title-link'):title;
+}
+
+function venueDetails(event) {
   // Match the day and title, not the ID supplied by the refreshed feed.
   const name=event.title.normalize('NFKC').replace(/\s+/g,'');
-  const title=`<bdi translate="no">${liveEscape(event.title)}</bdi>`;
-  if(event.date==='2026-12-22'&&/WHITEBURN/i.test(name))
-    return `<a class="live-event-relay" href="/schedule/toma-relay/">${title} <span aria-hidden="true">→</span></a>`;
   let venueUrl;
   if(event.date==='2027-01-11'&&name.includes('八千代むすび'))
     venueUrl='https://toka-baton.pages.dev/venues/2027-okinawa/';
   if(event.date==='2027-07-07'&&name.includes('マワリテメクル星奉'))
     venueUrl='https://toka-baton.pages.dev/venues/2027-wakayama/';
-  if(!venueUrl)return title;
-  return `<a class="live-event-relay" href="${venueUrl}" target="_blank" rel="noopener noreferrer">${title} <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
+  if(!venueUrl)return '';
+  return `<a class="text-link live-venue-link" href="${venueUrl}" target="_blank" rel="noopener noreferrer">公演の詳細 <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
 }
 
 export function liveEventRows(data={},now=Date.now()) {
@@ -60,7 +76,7 @@ export function liveEventRows(data={},now=Date.now()) {
       const {key,label}=eventSeries(event.title);
       return `<li class="live-event-row" data-live-event-row data-event-id="${liveEscape(event.id)}" data-event-place="${liveEscape(event.prefecture)}" data-event-series="${liveEscape(label)}" data-event-date="${event.date}" hidden>
     <time class="live-event-date" datetime="${event.date}"><span>${event.date.slice(0,4)}</span><strong>${event.date.slice(5).replace('-','.')}</strong><small>${new Intl.DateTimeFormat('ja-JP',{weekday:'short',timeZone:'Asia/Tokyo'}).format(new Date(event.date+'T12:00:00+09:00'))}曜日</small></time>
-    <div class="live-event-detail">${eventSymbol(key)}<h3>${liveEventTitle(event)}</h3><p><span class="live-event-prefecture">${liveEscape(event.prefecture)}</span><span${pending?'':' translate="no"'}>${venue}</span></p></div>
+    <div class="live-event-detail">${eventSymbol(key)}<h3>${liveEventTitle(event,key)}</h3><p><span class="live-event-prefecture">${liveEscape(event.prefecture)}</span><span${pending?'':' translate="no"'}>${venue}</span>${venueDetails(event)}</p></div>
     ${source}
   </li>`;}).join('');
 }
