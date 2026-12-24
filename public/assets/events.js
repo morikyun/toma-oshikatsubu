@@ -1,14 +1,26 @@
 import {translate,localizeFragment} from './i18n.js?v=i18n-zh-20261125';
 import {eventExpiry,comparePrefectures} from './event-dates.js?v=places-20261225';
-import {liveEventRows,liveEventStatus} from './live-event-views.js?v=places-glossary-20261225';
+import {liveEventRows,liveEventStatus} from './live-event-views.js?v=wakayama-20261225';
 
 let timer,lastRefresh=-Infinity,refreshing=false;
 const first=selector=>document.querySelectorAll(selector)[0];
 const filters=first('[data-live-filters]');
 const place=first('[data-live-place]'),series=first('[data-live-series]');
 const clear=first('[data-live-clear]'),expand=first('[data-live-expand]');
+const wakayamaJump=first('[data-wakayama-jump]');
+const wakayamaBubble=wakayamaJump?.querySelector('.wakayama-bubble');
 const limit=6;
 let current=[],matches=[],expanded=false;
+
+const wakayamaRow=()=>matches.find(row=>'wakayama' in row.dataset);
+function updateWakayama(visible) {
+  if(!wakayamaJump)return;
+  const row=wakayamaRow();
+  // Keep one translated bubble, even when the feed replaces the entire list.
+  const parent=visible.has(row)?row:wakayamaJump;
+  if(wakayamaBubble.parentElement!==parent)parent.prepend(wakayamaBubble);
+  wakayamaJump.hidden=!row||parent===row;
+}
 
 // Delegate to the section so the same handler works after an API refresh.
 first('#live-events')?.addEventListener('click',event=>{
@@ -47,6 +59,7 @@ function displayEvents() {
     // The faded hint is decorative. Do not tab into its clipped links.
     row.inert=row===preview;
   }
+  updateWakayama(visible);
   const count=visible.size;
   const label=compact?`全${matches.length}件中${count}件を表示`:`${count}件の予定`;
   document.querySelectorAll('[data-live-event-count]').forEach(element=>{
@@ -63,6 +76,15 @@ function displayEvents() {
 }
 
 if(filters) {
+  wakayamaJump?.addEventListener('click',()=>{
+    const row=wakayamaRow();
+    if(!row)return;
+    expanded=true;
+    displayEvents();
+    row.tabIndex=-1;
+    row.focus({preventScroll:true});
+    row.scrollIntoView({block:'center'});
+  });
   filters.addEventListener('change',()=>{expanded=false;displayEvents();});
   clear.addEventListener('click',()=>{
     place.value=series.value='';
