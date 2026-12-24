@@ -36,7 +36,7 @@ test('English pages retain all glossary anchors and translated search text',asyn
   const magnetic=cards.find(n=>get(n,'id')==='magnetic-pole-program');
   assert.match(get(magnetic,'data-search'),/Magnetic Pole Adjustment Program/);
   assert.match(get(magnetic,'data-search'),/磁極調整プログラム/);
-  assert.ok(html.includes('61 glossary entries'));
+  assert.ok(html.includes(`${terms.length} glossary entries`));
   let heading='';walk(parse(html),node=>{if(node.tagName==='h1')walk(node,n=>{if(n.nodeName==='#text')heading+=n.value;});});
   assert.equal(heading,'A little glossary.');
 });
@@ -109,7 +109,7 @@ test('Chinese dynamic dates, counts and prefectures use the selected script',()=
 });
 
 test('dynamic counts, dates and failure states remain English without changing Japanese output',()=>{
-  for(const [source,expected] of [['1件のことば','1 glossary entry'],['17件のチャンネル','17 channels'],['0件のライブ','0 live events'],['2 / 6 確認できました','2 / 6 checked'],['2026/11/25 14:03 公開','Published 25 Nov 2026, 14:03 JST']])assert.equal(ui.text(source),expected);
+  for(const [source,expected] of [['1件のことば','1 glossary entry'],['17件のチャンネル','17 channels'],['0件の予定','0 live events'],['2 / 6 確認できました','2 / 6 checked'],['2026/11/25 14:03 公開','Published 25 Nov 2026, 14:03 JST']])assert.equal(ui.text(source),expected);
   const source='更新を確認できないため、保存済みの記事を表示しています。最新の記事はブログからご覧ください。';
   assert.match(ui.text(source),/update is unavailable/);
   assert.equal(createTranslator(ja,en,'ja').text(source),source);
@@ -117,6 +117,9 @@ test('dynamic counts, dates and failure states remain English without changing J
 
 for(const locale of locales.filter(locale=>locale.code!=='ja'))test(`${locale.code}: fresh, stale, empty and fallback API views preserve source titles and translate controls`,()=>{
   const ui=createTranslator({runtime:ja.runtime},{runtime:catalogs[locale.code].runtime},locale.code);
+  for(const label of ['全19件中6件を表示','残り13件を表示','直近の6件に戻す','1件の予定']){
+    assert.ok(ui.lookup(label).known,locale.code+' '+label);
+  }
   const now=Date.parse('2026-11-25T03:00:00Z'),date='2026-11-24T10:00:00Z',title='原題のまま & <安全な動画>';
   const channel={channelId:'UC'+'a'.repeat(22),name:'總水とおま'};
   const latest={id:'a'.repeat(11),title,channelId:channel.channelId,publishedAt:date,format:'video',publicationStatus:'published',embeddable:true};
@@ -136,6 +139,7 @@ for(const locale of locales.filter(locale=>locale.code!=='ja'))test(`${locale.co
   }
   fragments.push(video.scheduleEvents({mode:'api',checkedAt:date,events:[{...latest,channelName:channel.name,startsAt:date,status:'live'}]},false,now));
   fragments.push(liveEventRows({items:[{id:'future',date:'2026-12-22',title,venue:'原語の会場',prefecture:'東京'}]},now));
+  fragments.push(liveEventRows(liveEvents,now));
   let preserved=0;
   for(const fragment of fragments)walk(parseFragment(fragment),(node,skip)=>{
     if(skip){if(node.nodeName==='#text'&&node.value.includes('原題'))preserved++;return;}

@@ -1,19 +1,67 @@
 import {eventIsCurrent} from './event-dates.js';
 
 const liveEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Group tours only in the picker. Preserve the full title and year in each row.
+const series=[
+  ['acoustic','KEU / TOMA ACOUSTIC LIVE',/\bKEU\b|TOMA\s*ACOUSTIC\s*LIVE/i],
+  ['live','TOMA LIVE',/TOMA\s*LIVE\b|WHITE\s*BURN/i],
+  ['kamimusubi','カミムスヒ',/カミムスヒ|八千代むすび/],
+  ['kamigoto','神言 -kamigoto-',/神言|kamigoto/i],
+  ['emerald','EMERALD TABLET LIVE',/EMERALD\s*TABLET|エメラルド[・\s]*タブレット/i],
+  ['kamiori','KAMIORI',/\bKAMIORI\b/i],
+  ['marche','テンマルシェ＆トークショー',/テンマルシェ\s*&\s*トークショー/]
+];
+export function eventSeries(title) {
+  const name=title.normalize('NFKC');
+  const [key,label]=series.find(([,,pattern])=>pattern.test(name))||['other',title];
+  return {key,label};
+}
+
+const motifs={
+  live:'M13 2 4 14h7l-1 8 10-13h-8z',
+  acoustic:'M14 9 19 4l1-2 2 2-2 1-5 5m-2 2 7-7M8.5 10a4 4 0 1 1 5.5 5.5c-1 1-1 3-2.7 4.5a5.2 5.2 0 0 1-7.4-7.4C5 11 7.5 11 8.5 10ZM9 14a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M5.8 15.4l2.8 2.8',
+  kamimusubi:'M12 12C8 5 2 6 2 11.5S9 18 12 12s10-6 10 0-7 6-10 0ZM12 12c-8-7-2-10 0-10s8 3 0 10Zm0 1c0 5-3 7-5 8m5-8c0 5 3 7 5 8',
+  kamigoto:'M3 9Q12 1 21 9L12 20ZM7 6.5 12 20 17 6.5M12 5v15M9 16q3-2 6 0',
+  emerald:'M3 9 7 4h10l4 5-9 12zM3 9h18M12 21 8.5 9 12 4l3.5 5L12 21',
+  kamiori:'M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10ZM18 3v4m-2-2h4M5 17v4m-2-2h4',
+  marche:'M3 9 5 4h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9 9l1-5m5 5-1-5M5 12v8h14v-8M10 20v-5h4v5',
+  other:'M9 17V6l11-2v11M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0m11-2a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0'
+};
+export function eventSymbol(key) {
+  return `<span class="show-mark show-mark-${key}" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${motifs[key]}"/></svg></span>`;
+}
+
+function liveEventTitle(event) {
+  // Match the day and title, not the ID supplied by the refreshed feed.
+  const name=event.title.normalize('NFKC').replace(/\s+/g,'');
+  const title=`<bdi translate="no">${liveEscape(event.title)}</bdi>`;
+  if(event.date==='2026-12-22'&&/WHITEBURN/i.test(name))
+    return `<a class="live-event-relay" href="/schedule/toma-relay/">${title} <span aria-hidden="true">→</span></a>`;
+  let venueUrl;
+  if(event.date==='2027-01-11'&&name.includes('八千代むすび'))
+    venueUrl='https://toka-baton.pages.dev/venues/2027-okinawa/';
+  if(event.date==='2027-07-07'&&name.includes('マワリテメクル星奉'))
+    venueUrl='https://toka-baton.pages.dev/venues/2027-wakayama/';
+  if(!venueUrl)return title;
+  return `<a class="live-event-relay" href="${venueUrl}" target="_blank" rel="noopener noreferrer">${title} <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
+}
+
 export function liveEventRows(data={},now=Date.now()) {
   const seen=new Set();
   return (data.items||[]).filter(event=>eventIsCurrent(event.date,now)&&typeof event.title==='string'&&typeof event.venue==='string')
     .sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,'ja'))
     .filter(event=>{const key=event.id||event.date+event.title;if(seen.has(key))return false;seen.add(key);return true;})
     .map(event=>{
-      // Match the date and series, since the official feed may change the title or ID.
-      const hasRelay=event.date==='2026-12-22'&&/WHITE\s*BURN/i.test(event.title.normalize('NFKC'));
-      const title=liveEscape(event.title);
-      return `<li class="live-event-row" data-live-event-row data-event-id="${liveEscape(event.id)}" data-event-date="${event.date}" hidden>
+      const venue=liveEscape(event.venue);
+      const pending=event.venue==='後日発表'||event.venue==='横浜（会場は後日発表）';
+      const source=event.organizer
+        ? `<p class="live-event-organizer"><span>主催</span> <bdi translate="no">${liveEscape(event.organizer)}</bdi></p>`
+        : `<a class="text-link live-event-link" href="https://source-toma.earth/event/" target="_blank" rel="noopener noreferrer">公式の案内 <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
+      const {key,label}=eventSeries(event.title);
+      return `<li class="live-event-row" data-live-event-row data-event-id="${liveEscape(event.id)}" data-event-place="${liveEscape(event.prefecture)}" data-event-series="${liveEscape(label)}" data-event-date="${event.date}" hidden>
     <time class="live-event-date" datetime="${event.date}"><span>${event.date.slice(0,4)}</span><strong>${event.date.slice(5).replace('-','.')}</strong><small>${new Intl.DateTimeFormat('ja-JP',{weekday:'short',timeZone:'Asia/Tokyo'}).format(new Date(event.date+'T12:00:00+09:00'))}曜日</small></time>
-    <div class="live-event-detail"><h3 translate="no">${hasRelay?`<a class="live-event-relay" href="/schedule/toma-relay/">${title} <span aria-hidden="true">→</span></a>`:title}</h3><p><span class="live-event-prefecture">${liveEscape(event.prefecture)}</span><span translate="no">${liveEscape(event.venue)}</span></p></div>
-    <a class="text-link live-event-link" href="https://source-toma.earth/event/" target="_blank" rel="noopener noreferrer">公式の案内 <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>
+    <div class="live-event-detail">${eventSymbol(key)}<h3>${liveEventTitle(event)}</h3><p><span class="live-event-prefecture">${liveEscape(event.prefecture)}</span><span${pending?'':' translate="no"'}>${venue}</span></p></div>
+    ${source}
   </li>`;}).join('');
 }
 export function liveEventStatus(data={}) {

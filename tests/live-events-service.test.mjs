@@ -23,6 +23,57 @@ test('current official HTML yields six chronological concerts and prefers the la
   assert.equal(items[5].venue,'後日発表');
 });
 
+const entry=(title,date,body)=>`<article class="event-entry"><div class="event-entry-body"><h2>${title}</h2>
+  <p class="event-entry-date"><time>${date}</time></p><div class="cms-content">${body}</div></div></article>`;
+const newPage=(body,details='')=>`<div class="event-list">${entry('◆ TOMA EVENT 2027 ◆','2027.09.09 (木) 関東',body)}${details}</div>`;
+const annual2027=`<p><strong>TOMA LIVE 2027-2028</strong></p>
+  <p><strong>2027.09.09 Thu.</strong></p><p><strong>YOKOHAMA</strong></p>
+  <p><strong>・・・・・・</strong></p><p><strong>2028.02.29 Tue.</strong></p><p><strong>YOKOHAMA</strong></p>
+  <p>◆・◆</p><p><strong>KEU</strong><strong>(TOMA ACOUSTIC LIVE 2027-2028)<br>・・・・・・</strong></p>
+  <p><strong>2027.04.22 Thu.</strong></p><p><strong>TOKYO</strong></p>
+  <p><strong>・・・・・・<br>2028.03.11 Sat.</strong></p><p><strong>OSAKA</strong></p>
+  <p>◆・◆</p><h3>KAMIORI</h3><p><strong>2027.04.09 Fri.</strong></p><p><strong>TOKYO</strong></p>
+  <p>・・・・・・<br>◆・◆</p><p><strong>テンマルシェ＆トークショー</strong></p>
+  <p>2027.04.10 Sat.</p><p>TOKYO</p><p>※2026年12月22日時点の情報です。</p>`;
+
+test('new event entries keep split titles, city-only dates and leap day separate from the next show',()=>{
+  const html=newPage(annual2027,
+    entry('カミムスヒ「八千代むすび」','2027.01.11 (月) 沖縄／くくる糸満','<p>【開催日時】<br>2027年1月11日(月･祝)</p><p>【会場】くくる糸満／大ホール</p>'));
+  const items=parseOfficialLiveEvents(html,now);
+  assert.deepEqual(items.map(({date,title,prefecture,venue})=>[date,title,prefecture,venue]),[
+    ['2027-01-11','カミムスヒ「八千代むすび」','沖縄','くくる糸満/大ホール'],
+    ['2027-04-09','KAMIORI','東京','後日発表'],
+    ['2027-04-10','テンマルシェ＆トークショー','東京','後日発表'],
+    ['2027-04-22','KEU(TOMA ACOUSTIC LIVE 2027-2028)','東京','後日発表'],
+    ['2027-09-09','TOMA LIVE 2027-2028','神奈川','横浜（会場は後日発表）'],
+    ['2028-02-29','TOMA LIVE 2027-2028','神奈川','横浜（会場は後日発表）'],
+    ['2028-03-11','KEU(TOMA ACOUSTIC LIVE 2027-2028)','大阪','後日発表']
+  ]);
+  assert.throws(()=>parseOfficialLiveEvents(html.replace('YOKOHAMA','????'),now),/EVENT_PLACE_UNCLEAR/);
+});
+
+test('a guest appearance survives refresh, outages and an empty official list, but never duplicates or outlives its date',async()=>{
+  const snapshot=JSON.parse(await fs.readFile(new URL('../content/live-events.json',import.meta.url),'utf8'));
+  const guest=snapshot.items.find(event=>event.date==='2027-07-07');
+  assert.equal(guest.venue,'和歌山城ホール');
+  let time=Date.parse('2026-12-24T10:00:00Z'),html=newPage(annual2027);
+  const handler=createLiveEventsHandler(snapshot,{now:()=>time,fetcher:async()=>new Response(html)});
+  const load=async()=>{time+=LIVE_EVENT_TTL;return (await handler.fetch(request())).json();};
+  const first=await load();
+  assert.equal(first.mode,'official');
+  assert.deepEqual(first.items.filter(item=>item.organizer),[guest]);
+  html='<html>Maintenance</html>';
+  assert.deepEqual((await load()).items,first.items);
+  html=newPage('<h3>神言 -kamigoto-</h3><p>2027.07.07</p><p>WAKAYAMA</p>');
+  assert.deepEqual((await load()).items,[guest]);
+  html=html.replace('2027.07.07','2027.07.07 公演中止');
+  assert.deepEqual((await load()).items,[]);
+  html='<div class="event-list">今後のイベント予定はありません</div>';
+  assert.deepEqual((await load()).items,[guest]);
+  time=Date.parse('2027-07-08T00:00:00+09:00')-LIVE_EVENT_TTL;
+  assert.deepEqual((await load()).items,[]);
+});
+
 test('new dates, corrected venues and rescheduled dates replace prior source data without duplicate cards',()=>{
   const initial=parseOfficialLiveEvents(page(annual+detail()),now);
   assert.equal(initial.length,1);assert.equal(initial[0].venue,'会場B');

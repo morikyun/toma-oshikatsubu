@@ -1,3 +1,36 @@
+.countdown-toma{
+  display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(24px,4vw,60px);
+  margin-bottom:clamp(46px,6vw,80px);padding:clamp(24px,4vw,54px);border-radius:8px;
+  color:#fffaf1;background:radial-gradient(ellipse at 100% 0,#4a3a5a,transparent 64%),#20273f;
+}
+.countdown-show,.countdown-bell{min-width:0}
+.countdown-toma p{font-size:15px;line-height:1.85;margin:0 0 16px}
+.countdown-toma .countdown-label{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;color:#f3d59e;font-size:13px;font-weight:600;letter-spacing:.08em}
+.countdown-label span:first-child{border:1px solid #c3a57a;padding:2px 10px;border-radius:3px}
+.countdown-toma h2{font:normal clamp(24px,3.35vw,44px)/1.25 Georgia,serif;letter-spacing:.015em;margin:0 0 16px;text-wrap:balance}
+.countdown-toma .countdown-time{font-size:clamp(16px,1.55vw,20px);font-weight:600;margin-bottom:2px;line-height:1.6}
+.countdown-time time,.countdown-time span{display:inline-block}
+.countdown-toma .countdown-note{color:#e6ddeb;font-size:13px;margin-bottom:18px}
+.countdown-toma .text-link{color:#f6d59a;text-underline-offset:5px;font-size:14px}
+.countdown-toma .text-link:hover{text-decoration:underline}
+.countdown-bell{padding-left:clamp(24px,4vw,60px);border-left:1px solid #ffffff40}
+.countdown-bell h3{display:flex;align-items:center;gap:12px;font:600 clamp(20px,2vw,25px)/1.45 var(--serif);color:#ffdfaa;margin:0 0 14px;text-wrap:balance}
+.countdown-bell svg{flex:none;width:44px}
+.countdown-entry p{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;margin-bottom:12px}
+.countdown-entry strong{color:#ffdfaa}
+.countdown-entry .button{color:#22273b;background:#ffdfa6;border-color:transparent;gap:16px;min-height:46px;padding:10px 22px}
+.countdown-entry .button:hover{background:#fff0d5}
+.countdown-toma a:focus-visible{outline:3px solid #ffdfaa;outline-offset:4px}
+@media(max-width:900px){
+  .countdown-toma{grid-template-columns:1fr}
+  .countdown-bell{border-left:0;padding-left:0;padding-top:24px;border-top:1px solid #ffffff40}
+}
+@media(max-width:520px){
+  .countdown-toma{padding:24px 20px;gap:16px}
+  .countdown-toma h2{font-size:clamp(19px,6.1vw,30px)}
+  .countdown-bell h3{gap:8px;font-size:19px}.countdown-bell svg{width:33px}
+  .countdown-entry .button{width:100%}
+}
 .relay-page,.relay-entrance,.relay-pickup{--relay-red:#a53e30;--relay-peach:#f1d8c9;--relay-border:#d8c5b6;--relay-muted:#625b57}
 .relay-page p,.relay-page li{font-size:16px;line-height:1.95}.relay-page h2{font-size:clamp(27px,3.2vw,39px);line-height:1.55;letter-spacing:.03em}
 .relay-breadcrumb{display:flex;gap:14px;padding-top:26px;font-size:14px;color:var(--muted)}.relay-breadcrumb a{text-decoration:underline;text-underline-offset:4px}
@@ -124,6 +157,16 @@ html:has(.relay-viewer[open]){overflow:hidden}
 .relay-stream-video .youtube-player,.relay-stream-video iframe{min-height:0}
 .relay-stream-video .relay-video-title{font-size:14px;line-height:1.7;font-weight:600;margin:12px 0}
 .relay-stream-video .relay-text-link{font-size:13px}
+.relay-divine{background:#f2eaf2;border-color:#dac8d9;border-left-color:#79496c}
+.relay-divine .relay-kicker,.relay-divine .relay-stream-date time{color:#753a61}
+.relay-divine .relay-stream-copy>p:not([class]){margin-bottom:12px}
+.relay-divine .relay-actions .relay-text-link{font-size:14px}
+.relay-divine details{border-top:1px solid #d5c4d5;padding-top:12px}
+.relay-divine summary{cursor:pointer;font-size:14px;font-weight:600}
+.relay-divine details p{font-size:14px;margin:12px 0 6px}
+.relay-divine details a{display:block;padding:6px 0}
+.relay-divine .relay-video-title{margin-bottom:2px}
+.relay-divine .relay-stream-channel{margin-bottom:14px}
 .relay-setlist{background:#eff1e8;border-left-color:#657553}
 .relay-setlist .relay-kicker{color:#4d6240}
 .relay-setlist .relay-stream-channel a{font-size:inherit}

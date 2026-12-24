@@ -161,6 +161,7 @@
     "source": "https://pienipisara2.thebase.in/categories/5908823",
     "context": "英語のACOUSTIC、カタカナのアコースティックは同じことばです。",
     "related": [
+      "keu",
       "koga",
       "kamata"
     ],
@@ -170,6 +171,25 @@
       "アコースティックライブ"
     ],
     "sourceLabel": "アコースティックライブのチケットを見る"
+  },
+  {
+    "id": "keu",
+    "name": "KEU",
+    "reading": "",
+    "category": "ライブ・イベント",
+    "summary": "2027〜2028年の予定で、TOMA ACOUSTIC LIVEに付いた新しい名前。",
+    "detail": "これまでのアコースティックライブを探すときは、予定表の「KEU」が目印です。公式サイトでは「KEU(TOMA ACOUSTIC LIVE 2027-2028)」と案内されています。",
+    "context": "2027年4月の東京公演と2028年3月の大阪公演に、この名前が使われています。",
+    "related": [
+      "acoustic",
+      "toma-live"
+    ],
+    "aliases": [
+      "TOMA ACOUSTIC LIVE 2027-2028",
+      "アコースティックライブ"
+    ],
+    "source": "https://source-toma.earth/event/",
+    "sourceLabel": "公式イベント一覧で日程を確認する"
   },
   {
     "id": "impact",
@@ -377,6 +397,24 @@
       "神言"
     ]},
   {
+    "id": "kamiori",
+    "name": "KAMIORI",
+    "reading": "",
+    "category": "ライブ・イベント",
+    "summary": "2027年の公式イベント一覧に登場した、東京で開催予定のイベント。",
+    "detail": "発表された日程は4月9日（金）と5月17日（月）。会場や内容など、詳しい案内はこれからです。",
+    "context": "似た響きの「神言 -kamigoto-」も、公式の予定表では別の見出しで紹介されています。",
+    "related": [
+      "kamigoto",
+      "toma"
+    ],
+    "aliases": [
+      "カミオリ"
+    ],
+    "source": "https://source-toma.earth/event/",
+    "sourceLabel": "公式イベント一覧で日程を確認する"
+  },
+  {
     "id": "ishtar-ship",
     "name": "イシュタール号",
     "reading": "イシュタールごう",
@@ -472,6 +510,7 @@
     "detail": "とおまさんの発信で紹介されるマルシェです。出店者が、それぞれの得意なことや作品、サービスを持ち寄り、紹介動画などでも活動を伝えています。\n\nTOMA IMPACTと同じ日に開催された回もありますが、トークイベントとマルシェは別の企画です。開催地・入場方法・出店内容は、その回の案内で確かめられます。",
     "context": "ファンのYouTubeで「出店者紹介」を見かけたら、当日のブースを知る入口になります。",
     "related": [
+      "tenmarche-talk",
       "impact",
       "tenma",
       "club"
@@ -482,6 +521,26 @@
       "テンマ マルシェ",
       "マルシェ"
     ]},
+  {
+    "id": "tenmarche-talk",
+    "name": "テンマルシェ＆トークショー",
+    "reading": "てんまるしぇ あんど とーくしょー",
+    "category": "ライブ・イベント",
+    "summary": "テンマルシェに、とおまさんのトークショーを組み合わせた企画。",
+    "detail": "出店者が持ち寄る作品やセッションに出会える「テンマルシェ」。2027年の予定には、とおまさんのお話も一緒に楽しめる日が登場しました。",
+    "context": "東京で4月と11月に開催予定です。お目当てのお店やトークの時間は、各回の案内で確認しましょう。",
+    "related": [
+      "tenmarche",
+      "toma"
+    ],
+    "aliases": [
+      "テンマルシェ&トークショー",
+      "テンマルシェ トークショー",
+      "Tenmarche Talk Show"
+    ],
+    "source": "https://source-toma.earth/event/",
+    "sourceLabel": "公式イベント一覧で日程を確認する"
+  },
   {
     "id": "toma-talk",
     "name": "TOMA☆トーク",
