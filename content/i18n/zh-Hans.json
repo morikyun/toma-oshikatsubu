@@ -1502,11 +1502,7 @@
     "text_15b73d0d4c8b": "清除筛选",
     "text_e7bcb4ebdffa": "没有符合条件的活动，请更换举办地或演出名称。",
     "text_5dffe550867c": "可按举办地或演出名称查找總水とおま的演出安排。点击带下划线的演出名称，即可在本页查看介绍。",
-    "text_3bdb63a6bd97": "继2026年「WHITEBURN」之后的系列演出。新标题敬请期待。",
-    "text_269aa978810d": "首次走进千人规模的会场。",
-    "text_f4a45bc34b3e": "亲身参与这场奇迹，",
-    "text_e36b4f44f7fc": "感受能量的漩涡！",
-    "text_90bc97aaf249": "查看日程"
+    "text_3bdb63a6bd97": "继2026年「WHITEBURN」之后的系列演出。新标题敬请期待。"
   },
   "runtime": {
     "external": "（外部网站，在新标签页中打开）",
@@ -1649,6 +1645,9 @@
     "liveShowing": "共{total}场，显示{count}场",
     "liveExpand": "查看其余{count}场",
     "liveCollapse": "只看最近的{count}场",
-    "liveVenueDetails": "演出详情"
+    "liveVenueDetails": "演出详情",
+    "wakayamaScale": "首次走进千人规模的会场。",
+    "wakayamaInvitation": "亲身参与这场奇迹，",
+    "wakayamaSwirl": "感受能量的漩涡！"
   }
 }

@@ -1,5 +1,5 @@
 import {eventIsCurrent} from '../public/assets/event-dates.js';
-import {eventSymbol,liveEventRows,liveEventStatus,showTermLink,showTerms,WAKAYAMA_DATE} from '../public/assets/live-event-views.js';
+import {eventSymbol,liveEventRows,liveEventStatus,showTermLink,showTerms} from '../public/assets/live-event-views.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const external = (url,label,cls='text-link') => `<a class="${cls}" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
@@ -56,25 +56,6 @@ function liveTermDialogs(termIndex) {
   })).join('');
 }
 
-function wakayamaSpotlight(now) {
-  if(!eventIsCurrent(WAKAYAMA_DATE,now))return '';
-  return `<button type="button" class="wakayama-jump" data-wakayama-jump aria-controls="live-event-list" hidden>
-    <span class="wakayama-bubble">
-      <svg aria-hidden="true" width="68" height="62" viewBox="0 0 72 66" fill="none">
-        <g stroke="currentColor" stroke-linecap="round" transform="rotate(-27 36 34)">
-          <path d="M69 35C69 52 29 58 10 45S12 17 39 18 69 37 47 42 15 33 30 29" stroke-width="1.6"/>
-          <path d="M6 29C9 14 51 8 62 24M10 42C18 48 45 50 60 39M22 31C23 22 50 21 50 30" opacity=".65"/>
-        </g>
-        <path fill="currentColor" d="M37 19Q38 31 49 32Q38 34 37 46Q35 34 25 32Q35 31 37 19ZM14 10Q15 16 20 17Q15 18 14 24Q13 18 8 17Q13 16 14 10ZM60 44Q61 51 67 52Q61 53 60 60Q59 53 53 52Q59 51 60 44Z"/>
-        <circle cx="49" cy="7" r="1.6" fill="currentColor"/><circle cx="24" cy="59" r="1.6" fill="currentColor"/>
-      </svg>
-      <span><small>初の1000人規模へ。</small><strong><span>この奇跡の当事者となり</span><span>渦を体感せよ！</span></strong></span>
-    </span>
-    <span class="wakayama-jump-name"><time datetime="${WAKAYAMA_DATE}">2027.07.07</time> <bdi translate="no">神言 -kamigoto- in 和歌山</bdi></span>
-    <span class="wakayama-jump-action">日程を見る <span aria-hidden="true">↓</span></span>
-  </button>`;
-}
-
 export function liveEventSection(data, now=Date.now(), termIndex=new Map()) {
   const source=data.sourceUrl || 'https://source-toma.earth/event/';
   return `<section class="container live-events-section" id="live-events" aria-labelledby="live-events-title">
@@ -109,7 +90,6 @@ export function liveEventSection(data, now=Date.now(), termIndex=new Map()) {
       <button type="button" data-live-clear hidden>絞り込みを解除</button>
     </div>
   </div>
-  ${wakayamaSpotlight(now)}
   <ol class="live-event-list" id="live-event-list" data-live-event-list aria-label="今後のライブ・イベント">${liveEventRows(data,now)}</ol>
   <button type="button" class="live-expand" data-live-expand aria-controls="live-event-list" aria-expanded="false" hidden><span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
   <p class="schedule-empty" data-live-no-match hidden>この条件に合う予定はありません。開催地か公演名を変えてみてください。</p>

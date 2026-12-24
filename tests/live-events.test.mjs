@@ -41,25 +41,19 @@ test('each series has a consistent symbol and filter value without changing the 
 
 test('six dates plus a noninteractive preview, combined filters and expiry on a restored page',async()=>{
   const source=(await fs.readFile(new URL('../public/assets/events.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
-  let now=Date.parse('2027-01-01T00:00:00+09:00'),restore,focused,scrolled;
+  let now=Date.parse('2027-01-01T00:00:00+09:00'),restore,focused;
   const rows=Array.from({length:9},(_,i)=>({
-    dataset:{eventDate:'2027-01-0'+(i+1),eventPlace:i===0?'沖縄':i===8?'和歌山':'東京',eventSeries:i<7?'KAMIORI':'神言 -kamigoto-'},
+    dataset:{eventDate:'2027-01-0'+(i+1),eventPlace:i===0?'沖縄':i===8?'大阪':'東京',eventSeries:i<7?'KAMIORI':'神言 -kamigoto-'},
     hasAttribute:()=>true,focus(){focused=this;}
   }));
   const control=()=>({addEventListener(name,fn){this[name]=fn;},focus(){focused=this;}});
   const select=()=>({...control(),options:[{value:''}],value:'',replaceChildren(...options){this.options=options;}});
   const place=select(),series=select(),filters={...control(),scrollIntoView(){}},clear=control();
   const label={},expand={...control(),querySelector:()=>label,setAttribute(k,v){this[k]=v;}};
-  const bubble={},jump={...control(),querySelector:()=>bubble,prepend(node){node.parentElement=this;}};
-  jump.prepend(bubble);
-  rows[8].dataset.wakayama='';
-  rows[8].prepend=jump.prepend;
-  rows[8].scrollIntoView=()=>{scrolled=rows[8];};
   const count={},empty={},none={};
   const controls={filters,place,series,clear,expand,'event-count':count,'events-empty':empty,'no-match':none};
   const document={documentElement:{lang:'ja'},addEventListener(){},querySelectorAll(selector){
     if(selector==='[data-event-date]')return rows;
-    if(selector==='[data-wakayama-jump]')return [jump];
     const item=controls[selector.match(/^\[data-live-(.+)\]$/)?.[1]];
     return item?[item]:[];
   }};
@@ -71,20 +65,12 @@ test('six dates plus a noninteractive preview, combined filters and expiry on a 
   assert.equal(count.textContent,'全9件中6件を表示');
   assert.equal(rows[6].hidden,false);assert.equal(rows[6].inert,true);assert.equal(rows[7].hidden,true);
   assert.equal(label.textContent,'残り3件を表示');
-  assert.equal(jump.hidden,false);assert.equal(bubble.parentElement,jump);
   expand.click();
   assert.equal(visible().length,9);assert.equal(expand['aria-expanded'],'true');assert.equal(focused,rows[6]);
-  assert.equal(jump.hidden,true);assert.equal(bubble.parentElement,rows[8]);
   expand.click();
   assert.equal(visible().length,6);assert.equal(focused,place);
-  assert.equal(jump.hidden,false);assert.equal(bubble.parentElement,jump);
-  jump.click();
-  assert.equal(visible().length,9);assert.equal(focused,rows[8]);assert.equal(scrolled,rows[8]);
-  assert.deepEqual(place.options.map(o=>o.value),['','東京','和歌山','沖縄']);
-  place.value='和歌山';filters.change();
-  assert.equal(jump.hidden,true);assert.equal(bubble.parentElement,rows[8]);
+  assert.deepEqual(place.options.map(o=>o.value),['','東京','大阪','沖縄']);
   place.value='東京';filters.change();
-  assert.equal(jump.hidden,true);assert.equal(bubble.parentElement,jump);
   assert.equal(label.textContent,'残り1件を表示');assert.ok(rows[7].inert);
   series.value='神言 -kamigoto-';filters.change();
   assert.deepEqual(visible(),[rows[7]]);assert.equal(expand.hidden,true);
@@ -97,9 +83,8 @@ test('six dates plus a noninteractive preview, combined filters and expiry on a 
   assert.equal(expand.hidden,true);assert.deepEqual(visible(),rows.slice(1,7));
   rows.push({...rows[0],dataset:{eventDate:'2027-08-10',eventPlace:'長野',eventSeries:'KAMIORI'}});
   restore();assert.equal(label.textContent,'残り1件を表示');
-  assert.deepEqual(place.options.map(o=>o.value),['','東京','長野','和歌山']);
+  assert.deepEqual(place.options.map(o=>o.value),['','東京','長野','大阪']);
   now=Date.parse('2027-08-11T00:00:00+09:00');restore();
-  assert.equal(jump.hidden,true);
   assert.equal(filters.hidden,true);assert.equal(empty.hidden,false);assert.equal(expand.hidden,true);
 });
 
@@ -123,11 +108,12 @@ test('only the July 7 Wakayama show gets the spotlight, through the end of the d
   const items=[{...concert,id:'refresh'},{...concert,id:'different-day',date:'2027-07-08'},
     {...concert,id:'different-title',title:'神言 -kamigoto-'}];
   const listing=liveEventSection({items},end-1);
-  assert.equal(listing.match(/data-wakayama data-event-id/g)?.length,1);
-  assert.match(listing,/data-wakayama data-event-id="refresh"/);
+  assert.doesNotMatch(listing,/wakayama-jump|日程を見る/);
   assert.equal(listing.match(/class="wakayama-bubble"/g)?.length,1);
-  assert.ok(listing.replace(/<[^>]+>/g,'').includes('初の1000人規模へ。この奇跡の当事者となり渦を体感せよ！'));
-  assert.doesNotMatch(liveEventSection({items},end),/data-wakayama|wakayama-bubble/);
+  const row=listing.match(/<li [^>]*data-event-id="refresh"[^>]*>[\s\S]*?<\/li>/)[0];
+  assert.ok(row.replace(/<[^>]+>/g,'').includes('初の1000人規模へ。この奇跡の当事者となり渦を体感せよ！'));
+  assert.ok(liveEventRows({items},end-1).includes(row));
+  assert.doesNotMatch(liveEventSection({items},end),/wakayama-bubble/);
 });
 
 test('Okinawa and Wakayama have separate glossary and venue links, even with refreshed IDs',()=>{

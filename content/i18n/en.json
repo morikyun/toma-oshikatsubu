@@ -1502,11 +1502,7 @@
     "text_15b73d0d4c8b": "Clear filters",
     "text_e7bcb4ebdffa": "No events match these filters. Try a different location or show.",
     "text_5dffe550867c": "Find Toma Source’s upcoming appearances by location or show. Select an underlined title to read about the show here.",
-    "text_3bdb63a6bd97": "’s next live series follows WHITEBURN (2026). Stay tuned for the new title.",
-    "text_269aa978810d": "A first for Toma — nearly 1,000 seats",
-    "text_f4a45bc34b3e": "Be part of this miracle.",
-    "text_e36b4f44f7fc": "Feel the energy swirl!",
-    "text_90bc97aaf249": "View event"
+    "text_3bdb63a6bd97": "’s next live series follows WHITEBURN (2026). Stay tuned for the new title."
   },
   "runtime": {
     "external": " (external site, opens in a new tab)",
@@ -1649,6 +1645,9 @@
     "liveShowing": "Showing {count} of {total} events",
     "liveExpand": "Show {count} more",
     "liveCollapse": "Show only the next {count} events",
-    "liveVenueDetails": "Show details"
+    "liveVenueDetails": "Show details",
+    "wakayamaScale": "A first for Toma — nearly 1,000 seats",
+    "wakayamaInvitation": "Be part of this miracle.",
+    "wakayamaSwirl": "Feel the energy swirl!"
   }
 }

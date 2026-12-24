@@ -1502,11 +1502,7 @@
     "text_15b73d0d4c8b": "絞り込みを解除",
     "text_e7bcb4ebdffa": "この条件に合う予定はありません。開催地か公演名を変えてみてください。",
     "text_5dffe550867c": "總水とおまさんの出演予定を、開催地や公演名から探せます。下線のある公演名を押すと、解説が開きます。",
-    "text_3bdb63a6bd97": "のライブです。2026年の「WHITEBURN」に続く新しいタイトルは、これからのお楽しみ。",
-    "text_269aa978810d": "初の1000人規模へ。",
-    "text_f4a45bc34b3e": "この奇跡の当事者となり",
-    "text_e36b4f44f7fc": "渦を体感せよ！",
-    "text_90bc97aaf249": "日程を見る"
+    "text_3bdb63a6bd97": "のライブです。2026年の「WHITEBURN」に続く新しいタイトルは、これからのお楽しみ。"
   },
   "runtime": {
     "external": "（外部サイト・新しいタブ）",
@@ -1649,6 +1645,9 @@
     "liveShowing": "全{total}件中{count}件を表示",
     "liveExpand": "残り{count}件を表示",
     "liveCollapse": "直近の{count}件に戻す",
-    "liveVenueDetails": "公演の詳細"
+    "liveVenueDetails": "公演の詳細",
+    "wakayamaScale": "初の1000人規模へ。",
+    "wakayamaInvitation": "この奇跡の当事者となり",
+    "wakayamaSwirl": "渦を体感せよ！"
   }
 }
