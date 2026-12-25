@@ -88,17 +88,23 @@ export async function setupAnalytics(win, doc, fetcher = win.fetch.bind(win)) {
   });
   win.gtag('js',new Date());
   const language=analyticsLanguage(doc.documentElement?.lang || navigation.language);
+  const page={
+    page_location:analyticsPageUrl(win.location.href),
+    page_referrer:analyticsPageUrl(doc.referrer),
+    page_title:doc.title,
+    site_language:language,
+  };
   win.gtag('config',id,{
     allow_google_signals:false,
     allow_ad_personalization_signals:false,
     cookie_domain:win.location.hostname,
     cookie_expires:365 * 24 * 60 * 60,
     cookie_update:false,
-    page_location:analyticsPageUrl(win.location.href),
-    page_referrer:analyticsPageUrl(doc.referrer),
-    page_title:doc.title,
-    site_language:language,
+    ...page,
+    send_page_view:false,
   });
+  // Send the displayed language on the page_view itself, once per document.
+  win.gtag('event','page_view',{...page,send_to:id});
   let links={};
   try { links=JSON.parse(tag.dataset.analyticsLinks || '{}'); } catch {}
   trackAnalyticsLinks(doc,{
