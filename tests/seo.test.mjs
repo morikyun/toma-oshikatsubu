@@ -12,8 +12,12 @@ const attribute = (node, name) => node.attrs?.find(item => item.name === name)?.
 const textContent = node => node.nodeName === '#text' ? node.value : (node.childNodes || []).map(textContent).join('');
 async function readPage(prefix, file) {
   const html = await fs.readFile(new URL('../dist' + prefix + '/' + file, import.meta.url), 'utf8');
-  const result = {graphs: []};
+  const result = {graphs: [], verification: []};
   walk(parse(html), node => {
+    if (node.tagName === 'meta' && attribute(node, 'name') === 'google-site-verification') {
+      assert.equal(node.parentNode.tagName, 'head');
+      result.verification.push(attribute(node, 'content'));
+    }
     if (node.tagName === 'script' && attribute(node, 'type') === 'application/ld+json') result.graphs.push(JSON.parse(textContent(node)));
     if (node.tagName === 'title') result.title = textContent(node);
     if (attribute(node, 'name') === 'description') result.description = attribute(node, 'content');
@@ -25,6 +29,15 @@ async function readPage(prefix, file) {
   });
   return result;
 }
+
+test('Search Console verification is present once in each static homepage head only', async () => {
+  const site = JSON.parse(await fs.readFile(new URL('../content/site.json', import.meta.url), 'utf8'));
+  assert.match(site.googleSiteVerification, /^[A-Za-z0-9_-]+$/);
+  for (const {prefix} of locales) for (const file of [...pages, '404.html']) {
+    const page = await readPage(prefix, file);
+    assert.deepEqual(page.verification, file === 'index.html' ? [site.googleSiteVerification] : [], prefix + '/' + file);
+  }
+});
 
 test('every language has matching visible metadata and a distinct fan publisher and artist', async () => {
   for (const {code, prefix} of locales) for (const file of pages) {
