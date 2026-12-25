@@ -1502,7 +1502,9 @@
     "text_15b73d0d4c8b": "Clear filters",
     "text_e7bcb4ebdffa": "No events match these filters. Try a different location or show.",
     "text_5dffe550867c": "Find Toma Source’s upcoming appearances by location or show. Select an underlined title to read about the show here.",
-    "text_3bdb63a6bd97": "’s next live series follows WHITEBURN (2026). Stay tuned for the new title."
+    "text_3bdb63a6bd97": "’s next live series follows WHITEBURN (2026). Stay tuned for the new title.",
+    "text_8177edaefddc": "We record the language displayed on the site when you view a page or open a link. We also count link clicks by link type and placement on the page. For fan introduction links, we send the name of the public channel being featured. This is not the visitor’s name or account name. We measure clicks to membership forms and ticket sales pages, but do not verify whether an application or purchase is completed on an external site.",
+    "text_fb3368b0ae6f": "Effective: 2026/11/18 / Last updated: 2026/12/26"
   },
   "runtime": {
     "external": " (external site, opens in a new tab)",

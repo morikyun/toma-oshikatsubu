@@ -72,16 +72,21 @@ test('production loads the supplied GA4 destination once, with advertising disab
   assert.equal(b.scripts[0].src,'https://www.googletagmanager.com/gtag/js?id='+id);
   assert.equal(b.scripts[0].async,true);
   const calls=b.win.dataLayer.map(args=>Array.from(args));
-  assert.equal(calls.filter(call=>call[0]==='config').length,1);
+  assert.deepEqual(calls.map(call=>call[0]),['consent','js','config','event']);
   assert.deepEqual(calls[0],['consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'}]);
   const [,destination,options]=calls.find(call=>call[0]==='config');
   assert.equal(destination,id);
   assert.equal(options.allow_google_signals,false);
   assert.equal(options.allow_ad_personalization_signals,false);
   assert.equal(options.cookie_update,false);
+  assert.equal(options.send_page_view,false);
   assert.equal(options.page_location,origin+'/privacy/');
   assert.equal(options.page_referrer,'https://example.org/path/');
   assert.equal(options.site_language,'ja');
+  assert.deepEqual(calls[3],['event','page_view',{
+    send_to:id,page_location:origin+'/privacy/',page_referrer:'https://example.org/path/',
+    page_title:b.doc.title,site_language:'ja',
+  }]);
   assert.ok(!JSON.stringify(calls).includes('private'));
 });
 
@@ -102,6 +107,15 @@ test('preview, localhost, language redirects, stored opt-outs and browser signal
   const b=browser({url:origin+'/en/privacy/',language:'en'});
   await setupAnalytics(b.win,b.doc);
   assert.equal(b.scripts.length,1,'the final translated page is measured');
+  assert.equal(b.win.dataLayer.at(-1)[2].site_language,'en');
+});
+
+test('404 pages never queue a page view',async()=>{
+  const b=browser({url:origin+'/404.html'});
+  b.doc.body.dataset.page='404';
+  await setupAnalytics(b.win,b.doc);
+  assert.equal(b.requests.length,0);
+  assert.equal(b.win.dataLayer,undefined);
 });
 
 test('excluded regions, failed settings and non-boolean responses never load Google',async()=>{
@@ -129,6 +143,7 @@ test('opting out during startup prevents loading; the choice persists and can be
   resolve(Response.json({enabled:true}));
   await boot;
   assert.equal(b.scripts.length,0);
+  assert.equal(b.win.dataLayer,undefined);
   assert.equal(b.values.get(preferenceKey),'true');
   assert.equal(b.win['ga-disable-'+id],true);
   assert.ok(b.cookies.some(cookie=>cookie.startsWith('_ga_L9WT1MEXKG=; Max-Age=0')));
@@ -161,16 +176,18 @@ test('opting out stops an already loaded tag, including changes in another tab a
   }
 });
 
-test('event language follows the displayed page, including explicit choices different from the browser',async()=>{
+test('page views carry the displayed language before any click, including choices different from the browser',async()=>{
   for(const language of ['ja','en','zh-Hans','zh-Hant']) {
     const path=language==='ja'?'/privacy/?lang=ja':`/${language.toLowerCase()}/privacy/`;
-    const b=browser({url:origin+path,language:'en'});
+    const b=browser({url:origin+path,language:language==='en'?'ja':'en'});
     b.doc.documentElement.lang=language;
     await setupAnalytics(b.win,b.doc);
     const config=b.win.dataLayer.map(args=>Array.from(args)).find(call=>call[0]==='config');
     assert.equal(config[2].site_language,language);
+    const events=()=>b.win.dataLayer.filter(args=>args[0]==='event').map(args=>[args[1],args[2].site_language]);
+    assert.deepEqual(events(),[['page_view',language]]);
     b.documentListeners.click({type:'click',button:0,isTrusted:true,target:analyticsAnchor('<a href="/club/">案内</a>')});
-    assert.equal(b.win.dataLayer.at(-1)[2].site_language,language);
+    assert.deepEqual(events(),[['page_view',language],['site_link_click',language]]);
   }
 });
 
