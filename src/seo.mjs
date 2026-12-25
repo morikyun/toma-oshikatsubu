@@ -4,6 +4,9 @@ import {localizedPath} from '../public/assets/locale-core.js';
 const searchTitles = {
   home: '總水とおまの非公式ファンサイト',
   start: '總水とおまとは？音楽と活動のはじめてガイド',
+  'start/story': '總水とおまのイシュタールの物語｜全26話の読み順とブログ案内',
+  'start/history': '總水とおまの過去のライブ年表｜2022年〜2026年の主な公演',
+  'start/music': '總水とおまの音楽作品一覧｜収録曲と配信先',
   live: '總水とおまのライブの楽しみ方',
   words: '總水とおまのことば・用語集',
   videos: '總水とおまファンのYouTube案内',
@@ -47,8 +50,9 @@ export function addSearchMetadata(doc, {base, path, language}) {
   const publisherId = origin + '/#community';
   const websiteId = origin + '/#website';
   const artistId = 'https://source-toma.earth/profile#person';
-  const artistPages = ['home', 'start', 'live', 'words', 'videos', 'schedule', 'tomabox', 'schedule/toma-relay'];
-  const pageType = ['home', 'words', 'videos', 'schedule'].includes(key) ? 'CollectionPage' : ['start', 'club', 'tomabox', 'about'].includes(key) ? 'AboutPage' : 'WebPage';
+  const guides = ['start/story', 'start/history', 'start/music'];
+  const artistPages = [...guides, 'home', 'start', 'live', 'words', 'videos', 'schedule', 'tomabox', 'schedule/toma-relay'];
+  const pageType = [...guides, 'home', 'words', 'videos', 'schedule'].includes(key) ? 'CollectionPage' : ['start', 'club', 'tomabox', 'about'].includes(key) ? 'AboutPage' : 'WebPage';
   const graph = [
     {
       '@type': 'Organization', '@id': publisherId,
