@@ -226,7 +226,7 @@ test('every localized page includes exactly one local analytics initializer and 
   const root=new URL('../dist/',import.meta.url);
   const entries=await fs.readdir(root,{recursive:true});
   const htmlFiles=entries.filter(name=>name.endsWith('.html'));
-  assert.equal(htmlFiles.length,56);
+  assert.equal(htmlFiles.length,68); // 17 routes in each of the 4 languages
   for(const file of htmlFiles){
     const html=await fs.readFile(new URL(file,root),'utf8');
     assert.equal((html.match(/data-analytics-id="G-L9WT1MEXKG"/g)||[]).length,1,file);

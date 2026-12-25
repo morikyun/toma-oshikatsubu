@@ -1,0 +1,214 @@
+[
+  {
+    "id": "mission",
+    "title": "Mission of Ishtar",
+    "episodes": [
+      {
+        "date": "2025-04-02",
+        "title": "始まりは猛烈に",
+        "url": "https://ameblo.jp/tomasource/entry-12892268910.html",
+        "songs": []
+      },
+      {
+        "date": "2025-04-03",
+        "title": "嵐の後",
+        "url": "https://ameblo.jp/tomasource/entry-12892399649.html",
+        "songs": []
+      },
+      {
+        "date": "2025-04-04",
+        "title": "新たなる旅立ち",
+        "url": "https://ameblo.jp/tomasource/entry-12892560609.html",
+        "songs": []
+      },
+      {
+        "date": "2025-04-05",
+        "title": "超次元トリッパー☆イシュタール",
+        "url": "https://ameblo.jp/tomasource/entry-12892695522.html",
+        "songs": []
+      },
+      {
+        "date": "2025-04-07",
+        "title": "Connect a New World",
+        "url": "https://ameblo.jp/tomasource/entry-12892935458.html",
+        "songs": []
+      },
+      {
+        "date": "2025-04-08",
+        "title": "主との対話",
+        "url": "https://ameblo.jp/tomasource/entry-12893055180.html",
+        "songs": []
+      },
+      {
+        "date": "2025-04-10",
+        "title": "松明",
+        "url": "https://ameblo.jp/tomasource/entry-12893371629.html",
+        "songs": []
+      },
+      {
+        "date": "2025-04-14",
+        "title": "Spice Our World",
+        "url": "https://ameblo.jp/tomasource/entry-12893824060.html",
+        "songs": []
+      }
+    ]
+  },
+  {
+    "id": "new-chapter",
+    "title": "新章が始まる",
+    "episodes": [
+      {
+        "date": "2025-09-23",
+        "title": "芽ぐむ歌",
+        "url": "https://ameblo.jp/tomasource/entry-12932817630.html",
+        "songs": [
+          "芽ぐむ歌"
+        ]
+      },
+      {
+        "date": "2025-09-24",
+        "title": "星渡りの歌",
+        "url": "https://ameblo.jp/tomasource/entry-12933011129.html",
+        "extra": true,
+        "songs": [
+          "星渡りの歌"
+        ]
+      },
+      {
+        "date": "2025-09-25",
+        "title": "蒼樹の祈り",
+        "url": "https://ameblo.jp/tomasource/entry-12933331301.html",
+        "songs": [
+          "蒼樹の祈り"
+        ]
+      },
+      {
+        "date": "2025-09-26",
+        "title": "光の宿り木",
+        "url": "https://ameblo.jp/tomasource/entry-12933476243.html",
+        "songs": [
+          "光の宿り木"
+        ]
+      },
+      {
+        "date": "2025-09-27",
+        "title": "硝子の籠舎",
+        "url": "https://ameblo.jp/tomasource/entry-12933946680.html",
+        "songs": [
+          "硝子の籠舎"
+        ]
+      },
+      {
+        "date": "2025-09-28",
+        "title": "星結ぶ言の葉",
+        "url": "https://ameblo.jp/tomasource/entry-12934158479.html",
+        "songs": [
+          "星結ぶ言の葉"
+        ]
+      },
+      {
+        "date": "2025-09-29",
+        "title": "移ろう実りの中で",
+        "url": "https://ameblo.jp/tomasource/entry-12934420668.html",
+        "songs": [
+          "移ろう実りの中で"
+        ]
+      },
+      {
+        "date": "2025-09-30",
+        "title": "踊る箱舟",
+        "url": "https://ameblo.jp/tomasource/entry-12934874691.html",
+        "songs": [
+          "踊る箱舟"
+        ]
+      },
+      {
+        "date": "2025-10-01",
+        "title": "鎮魂の地図",
+        "url": "https://ameblo.jp/tomasource/entry-12935192840.html",
+        "extra": true,
+        "songs": [
+          "鎮魂の地図"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "new-life",
+    "title": "新しい命の響きが始まる",
+    "episodes": [
+      {
+        "date": "2025-10-02",
+        "title": "隠の劫火",
+        "url": "https://ameblo.jp/tomasource/entry-12935691754.html",
+        "songs": [
+          "隠の劫火"
+        ]
+      },
+      {
+        "date": "2025-10-03",
+        "title": "旅する星",
+        "url": "https://ameblo.jp/tomasource/entry-12935798853.html",
+        "songs": [
+          "旅する星"
+        ]
+      },
+      {
+        "date": "2025-10-04",
+        "title": "謎と鍵",
+        "url": "https://ameblo.jp/tomasource/entry-12935942970.html",
+        "songs": [
+          "謎と鍵"
+        ]
+      },
+      {
+        "date": "2025-10-05",
+        "title": "天つ空",
+        "url": "https://ameblo.jp/tomasource/entry-12936104157.html",
+        "songs": [
+          "天つ空"
+        ]
+      },
+      {
+        "date": "2025-10-06",
+        "title": "片道の約束",
+        "url": "https://ameblo.jp/tomasource/entry-12936314057.html",
+        "songs": [
+          "片道の約束"
+        ]
+      },
+      {
+        "date": "2025-10-07",
+        "title": "愛する虹へ",
+        "url": "https://ameblo.jp/tomasource/entry-12936889939.html",
+        "songs": [
+          "愛する虹へ"
+        ]
+      },
+      {
+        "date": "2025-10-08",
+        "title": "双生の丘",
+        "url": "https://ameblo.jp/tomasource/entry-12937336737.html",
+        "songs": [
+          "双生の丘"
+        ]
+      },
+      {
+        "date": "2025-10-09",
+        "title": "青の予感",
+        "url": "https://ameblo.jp/tomasource/entry-12937630921.html",
+        "songs": [
+          "青の予感"
+        ]
+      },
+      {
+        "date": "2025-10-10",
+        "title": "それでもぼくらは種をまく",
+        "url": "https://ameblo.jp/tomasource/entry-12937703678.html",
+        "songs": [
+          "それでもぼくらは種をまく"
+        ]
+      }
+    ]
+  }
+]

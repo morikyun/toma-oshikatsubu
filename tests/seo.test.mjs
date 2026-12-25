@@ -7,7 +7,7 @@ import {serializeStructuredData} from '../src/seo.mjs';
 import {locales} from '../public/assets/locales.js';
 
 const base = 'https://toma-oshikatsubu.pages.dev';
-const pages = ['index.html', 'start/index.html', 'live/index.html', 'words/index.html', 'videos/index.html', 'schedule/index.html', 'club/index.html', 'tomabox/index.html', 'about/index.html', 'feedback/index.html', 'privacy/index.html', 'club/tomochan/index.html', 'schedule/toma-relay/index.html'];
+const pages = ['index.html', 'start/index.html', 'start/story/index.html', 'start/history/index.html', 'start/music/index.html', 'live/index.html', 'words/index.html', 'videos/index.html', 'schedule/index.html', 'club/index.html', 'tomabox/index.html', 'about/index.html', 'feedback/index.html', 'privacy/index.html', 'club/tomochan/index.html', 'schedule/toma-relay/index.html'];
 const attribute = (node, name) => node.attrs?.find(item => item.name === name)?.value;
 const textContent = node => node.nodeName === '#text' ? node.value : (node.childNodes || []).map(textContent).join('');
 async function readPage(prefix, file) {
