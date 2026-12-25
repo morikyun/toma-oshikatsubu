@@ -45,6 +45,8 @@ PRを確認してマージし、本番公開が完了した後に、対象のリ
 
 「探索」で新しい自由形式のタブを開き、行に「サイトの表示言語」、値に「表示回数」を入れます。フィルタは「イベント名」が `page_view` と完全一致するように設定します。既存の「言語別クリック」の集計とは分けてください。公開前の「(not set)」にはさかのぼって言語が入らないため、公開後の期間を選びます。
 
+公開直後の確認には、計測を除外していないブラウザで本番ページを1回だけ開きます。開発者ツールの「ネットワーク」で `g/collect` を絞り込み、10秒ほど待ってから、`en=page_view` が1件だけで、そのリクエストの `ep.site_language` が表示言語と一致することを確認します。GA4の「リアルタイムの概要」でも「イベント数」から `page_view` → `site_language` を開くと受信した値を確認できます。
+
 ### リンクのクリック
 
 1. 計測停止を選択していないブラウザで、本番サイトの「推し活部について」から「入部申し込みフォームへ」を1回開きます。フォームへの入力・送信は不要です。
@@ -84,7 +86,7 @@ PRを確認してマージし、本番公開が完了した後に、対象のリ
 
 ## 制作・運営者向け
 
-- 閲覧の二重計測を防ぐため、Googleタグの設定で `send_page_view: false` を指定し、表示言語と、クエリ・ハッシュを除いたページURLと参照元を付けて `page_view` を1回送ります。[Googleのページビュー計測ガイド](https://developers.google.com/analytics/devguides/collection/ga4/views?hl=ja)
+- このサイトのGoogleタグは全ページの初期化時に動き、同じタグへの重複した `config` を無視する設定です。起動後の指定では自動送信に間に合いません。`analytics.js` は同意設定の次に `gtag('set', …)` で `send_page_view: false` と共通設定を渡し、続いて `gtag('js', …)` で初期化します。表示言語とクエリ・ハッシュを除いたURLを付けた `page_view` を1回だけ明示的に送ります。[Googleタグの設定方法](https://developers.google.com/tag-platform/gtagjs/reference?hl=ja)・[Googleのページビュー計測ガイド](https://developers.google.com/analytics/devguides/collection/ga4/views?hl=ja)
 - `public/assets/analytics-events.js` がリンクを分類し、`analytics.js` が既存の計測条件を満たす場合だけイベントを送ります。
 - 最新動画やRSSの自動更新後に追加されたリンクも、ページ全体のクリック監視で取得します。各カードに個別のリスナーを付け直す必要はありません。
 - ファン名はカードの `data-analytics-fan-channel` にある公開名称です。閲覧者の氏名・会員状態・検索語・フォーム入力を取得するものではありません。
