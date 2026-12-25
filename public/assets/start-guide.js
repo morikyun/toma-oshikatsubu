@@ -1,4 +1,19 @@
 // Native disclosures and links still work without JavaScript.
+for (const card of document.querySelectorAll('.world-card[aria-controls]')) {
+  const dialog = document.getElementById(card.getAttribute('aria-controls'));
+  if (!dialog?.showModal) continue;
+  card.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => card.focus({preventScroll:true}));
+}
+
 const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 for (const list of document.querySelectorAll('[data-guide-filter]')) {
   const controls = list.querySelector('.guide-controls');

@@ -1,5 +1,6 @@
 
 import {readFileSync} from 'node:fs';
+import {startWorlds} from './start-worlds.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL(`../content/${name}.json`, import.meta.url), 'utf8'));
 const stories = read('ishtar-story');
@@ -33,15 +34,16 @@ const date = value => `<time datetime="${value}">${value.replaceAll('-', '.')}</
 const plus = '<span class="guide-toggle" aria-hidden="true"></span>';
 const link = (url, text) => `<a class="text-link" href="${url}">${text} <span aria-hidden="true">→</span></a>`;
 
-export function startGuide({site, esc, ext, layout, heading}) {
+export function startGuide({site, termIndex, esc, ext, layout, heading}) {
+  const worlds = startWorlds({termIndex, seasons, esc, ext, link});
   const name = title => `<span translate="no" lang="ja">${esc(title)}</span>`;
   const icon = key => `<img class="guide-art" alt="" width="168" height="140" src="/assets/guide-${key}.svg">`;
   const jumps = (links, extraClass='') => `<nav class="guide-jumps${extraClass}" aria-label="このページの目次">${links.map(([hash, text]) =>
     `<a href="#${hash}">${text}<span aria-hidden="true">↓</span></a>`).join('')}</nav>`;
 
   const contents = jumps([
-    ['first-videos','ライブ映像'], ['stories','イシュタールの物語'], ['history','ライブ年表'],
-    ['music','音楽作品一覧'], ['oto-mikuji','音みくじ'], ['moon-streams','新月・満月配信']
+    ['tomoko-hour','斎名智子アワー'], ['first-videos','ライブ映像'], ['music-world','音楽とイベント'], ['stories','イシュタールの物語'],
+    ['history','ライブ年表'], ['music','音楽作品一覧'], ['oto-mikuji','音みくじ'], ['moon-streams','新月・満月配信']
   ], ' container');
   const fortune = `<div id="oto-mikuji" class="guide-invite fortune">
     ${icon('fortune')}<div><p class="eyebrow">SOUND FORTUNE</p><h2>とおまの音みくじ</h2>
@@ -57,6 +59,7 @@ export function startGuide({site, esc, ext, layout, heading}) {
           <p>${seriesNotes[id]}</p>
           <div>${ext(episodes[0].url,'第1話を読む')}${link(`/start/story/#${id}`,'全話を見る')}</div>
         </article>`).join('')}</div>
+      <p class="story-media-link">${link('/start/story/#story-media','漫画と映像でも楽しむ')}</p>
     </section>
     <section class="container guide-timeline" id="history">
       <div>${heading('LIVE HISTORY','音楽が歩んできた、軌跡。')}
@@ -87,16 +90,52 @@ export function startGuide({site, esc, ext, layout, heading}) {
     'new-chapter': link('/start/history/#osaka-2025','新曲9曲を披露した大阪公演へ'),
     'new-life': link('/start/music/#kyoushin','『響新共命』の収録曲を見る')
   };
+  const newChapter = stories.find(s=>s.id==='new-chapter');
+  const watch = id => 'https://www.youtube.com/watch?v='+id;
+  const media = `<section id="story-media">
+    ${heading('MORE WAYS TO ENJOY','漫画と映像でも楽しむ')}
+    <div class="story-media-grid">
+      <article>
+        <p class="eyebrow">AMAZON KINDLE</p>
+        <h3>音村紗恵子さんの漫画</h3>
+        <p>とおまさんの物語が、音村紗恵子さんの描く漫画になりました。イシュタール号の旅の始まりと、新世界樹の物語。どちらから読みますか？</p>
+        <div class="world-paths">
+          ${ext('https://www.amazon.co.jp/dp/B0H241NDKN','「Mission of Ishtar」①を読む')}
+          ${ext('https://www.amazon.co.jp/dp/B0FTFGBXP3','「芽ぐむ歌」①を読む')}
+          ${ext('https://www.amazon.co.jp/dp/B0FTFJPZTS?binding=kindle_edition','Kindleでシリーズを見る')}
+        </div>
+      </article>
+      <article data-analytics-fan-channel="カオス屋みや">
+        <p class="eyebrow">YOUTUBE</p>
+        <h3>カオス屋みやさんの映像</h3>
+        <p>「新章が始まる」の本編7話と外伝「星渡りの歌」を、カオス屋みやさんが映像に。最初から楽しむなら、第1話「芽ぐむ歌」からどうぞ。</p>
+        <div class="world-paths">
+          ${ext(watch(newChapter.episodes[0].videoId),'第1話「芽ぐむ歌」を観る')}
+          ${link('#new-chapter','各話を物語の順に選ぶ')}
+          ${ext(newChapter.playlist,'YouTubeで再生リストを見る')}
+        </div>
+      </article>
+    </div>
+  </section>`;
+  function episodeRow(episode, index, series) {
+    const sequence = episode.extra ? '–' : number(series.slice(0,index+1).filter(item=>!item.extra).length);
+    const label = `<span class="guide-index">${sequence}</span><span>${episode.extra?'<small>外伝</small> ':''}${name(episode.title)}</span>${date(episode.date)}`;
+    const video = episode.videoId ? `<span class="episode-film" data-analytics-fan-channel="カオス屋みや">
+      ${ext(watch(episode.videoId),'<span class="sr-only">'+name(episode.title)+'</span>映像','text-link')}
+    </span>` : '';
+    return `<li>${ext(episode.url,label,'guide-episode')}${video}</li>`;
+  }
   const story = page('story', `
-    ${jumps(stories.map(s=>[s.id, name(s.title)]))}
+    ${jumps([...stories.map(s=>[s.id, name(s.title)]),['story-media','漫画と映像']])}
     <aside class="guide-note-box"><h2>どこから読む？</h2>
       <p>${storyIntro}</p><p>後の2つの連載は、物語の時間をさかのぼって書かれています。作中の時間に沿って読むなら、「新しい命の響きが始まる」から「新章が始まる」へ。</p></aside>
     ${stories.map(({id, title, episodes}, i) => `<section id="${id}" class="guide-chapter">
       <div><p class="eyebrow">SERIES &nbsp; ${number(i+1)}</p><h2>${name(title)}</h2>
-        <p>${seriesNotes[id]}</p>${companions[id]}</div>
-      <ol class="guide-episodes">${episodes.map((episode, index) => `<li>${ext(episode.url,
-        `<span class="guide-index">${number(index+1)}</span><span>${episode.extra?'<small>外伝</small> ':''}${name(episode.title)}</span>${date(episode.date)}`,'guide-episode')}</li>`).join('')}</ol>
-    </section>`).join('')}`);
+        <p>${seriesNotes[id]}</p>${companions[id]}
+        ${id==='new-chapter'?`<div>${link('#story-media','漫画と映像でも楽しむ')}</div>`:''}</div>
+      <ol class="guide-episodes">${episodes.map(episodeRow).join('')}</ol>
+    </section>`).join('')}
+    ${media}`);
 
   function filters(label, categories, placeholder, total) {
     return `<div class="guide-controls" hidden>
@@ -161,7 +200,7 @@ export function startGuide({site, esc, ext, layout, heading}) {
     <p class="fine">日付はTuneCoreに掲載のリリース日です。同じ曲が複数の作品に収録されている場合があります。</p>
     ${ext(site.links.music, '總水とおまのTuneCoreページへ')}
     ${fortune}`);
-  return {contents, overview, pages: {
+  return {contents, overview, worlds, pages: {
     'start/story/index.html': story, 'start/history/index.html': history, 'start/music/index.html': music
   }};
 }
