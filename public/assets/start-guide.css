@@ -185,3 +185,110 @@ html:has([data-guide-filter]) { scroll-behavior: auto; }
   .guide-head .guide-art { width: 60px; }
   .guide-invite .guide-art { width: 64px; }
 }
+
+/* The six introductions share the schedule's native dialog styling. */
+.world-ishtar { --wash: #eee8f6; }
+.world-kamimusuhi { --wash: #e6eddd; }
+.world-emerald { --wash: #dfefea; }
+.world-kamigoto { --wash: #fae6de; }
+.world-keu { --wash: #f7ebcf; }
+.world-tenmarche-talk { --wash: #f5e4e9; }
+#music-world { background: #f2efe8; }
+#music-world .container > :is(.eyebrow, h2, .world-lead) { text-align: center; }
+#world-title { margin-bottom: 12px; line-height: 1.6; }
+.world-lead { margin: 0 auto 32px; color: var(--muted); }
+.world-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+.world-card {
+  background: var(--wash); border: 1px solid #29314610; border-radius: 10px;
+  text-align: center; padding: 24px 20px 14px; display: flex; flex-direction: column; align-items: center;
+  overflow-wrap: anywhere; transition: transform .18s, box-shadow .18s;
+}
+.world-card h3 {
+  margin: 10px 0 6px; font: 600 clamp(1.05rem,1.55vw,1.25rem)/1.55 var(--serif);
+  word-break: auto-phrase; text-wrap: balance;
+}
+.world-card h3 small, .world-dialog h2 small {
+  display: block; font: 600 .7rem/1.55 var(--sans); letter-spacing: .07em; margin-block: 3px;
+}
+.world-card p { margin-bottom: 6px; font-size: .94rem; line-height: 1.7; text-wrap: balance; }
+.world-tour { font: 600 .69rem/1.5 var(--sans); letter-spacing: .04em; color: #655772; }
+.world-more {
+  margin-top: auto; padding-top: 14px; font-size: .875rem; font-weight: 600;
+  display: flex; align-items: center; gap: 8px; line-height: 1.5;
+}
+.world-more span { display: grid; place-items: center; border-radius: 50%; width: 24px; height: 24px; background: #ffffffa8; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .world-card:hover { box-shadow: 0 6px 18px #29314612; transform: translateY(-3px); }
+}
+.world-dialog .live-note-top { background: var(--wash); color: var(--ink); }
+.world-dialog .live-note-heading { margin-bottom: 14px; }
+.world-dialog .live-note-heading img { width: 64px; height: 64px; padding: 5px; border-radius: 50%; background: var(--wash); }
+.world-tours { background: var(--paper); border-radius: 6px; padding: 14px 18px 8px; margin-bottom: 20px; }
+.world-tours p { font-size: .92rem; margin-bottom: 6px; }
+.world-paths a, .world-dialog .world-tours a {
+  display: flex; width: 100%; min-height: 44px; gap: 12px; align-items: center;
+  border-top: 1px solid var(--line); padding-block: 8px; line-height: 1.55;
+}
+.world-tours time { flex: none; white-space: nowrap; color: var(--gold); font: 1.1rem Georgia,serif; }
+.world-tours [aria-hidden], .world-paths [aria-hidden] { margin-left: auto; color: var(--gold); }
+.world-dialog .world-paths a:last-child { font-size: .87rem; font-weight: 400; color: var(--muted); }
+
+/* Keep the original blog and the film as separate, keyboard-accessible links. */
+.story-media-link { margin: 16px 0 0; text-align: right; }
+.guide-episodes li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.guide-episodes .guide-episode { flex: 1; min-width: 0; border-bottom: 0; }
+.episode-film { flex-shrink: 0; margin-left: 12px; }
+.episode-film .text-link {
+  border-radius: 6px; background: var(--lavender); gap: 6px; padding-inline: 12px; font-size: .85rem;
+}
+#story-media { padding-top: 48px; }
+.story-media-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.story-media-grid article {
+  display: flex; flex-direction: column; background: var(--white); border-radius: 6px;
+  padding: clamp(20px,3vw,34px); border: 1px solid var(--line); border-top: 5px solid #a4b39a;
+}
+.story-media-grid article + article { border-top-color: #aca1be; }
+.story-media-grid h3 { font: 600 1.28rem/1.5 var(--serif); margin-bottom: 12px; }
+.story-media-grid .world-paths { margin-top: auto; }
+@media (min-width: 701px) {
+  #main > .guide-jumps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+  #main > .guide-jumps a { justify-content: center; text-align: center; }
+  #main > .guide-jumps a:not(:nth-child(4n+1)) { border-left: 1px solid var(--line); }
+}
+@media (max-width: 850px) {
+  .world-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .world-card { padding: 18px 14px 12px; }
+  .story-media-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  #music-world .container > :is(.eyebrow, h2, .world-lead) { text-align: left; }
+  .world-lead { font-size: .95rem; margin-bottom: 22px; }
+  .world-grid { gap: 10px; }
+  .world-card { padding: 15px 10px 12px; }
+  .world-card img { width: 60px; height: 60px; }
+  .world-card h3 { font-size: 1rem; line-height: 1.5; margin-block: 7px; }
+  .world-card p { font-size: .85rem; }
+  .world-more { font-size: .79rem; padding-top: 8px; gap: 4px; }
+  .world-tour, .world-card h3 small { font-size: .62rem; }
+  .world-dialog .live-note-heading img { width: 52px; height: 52px; }
+  .world-dialog .live-note-heading h2 { font-size: 1.15rem; }
+  .world-dialog .world-tours a { font-size: .85rem; }
+  .world-tours { padding-inline: 12px; }
+  .episode-film { margin-left: 8px; }
+  .episode-film .text-link { padding-inline: 8px; gap: 4px; }
+  .guide-episodes .guide-episode { column-gap: 6px; }
+  .story-media-link { text-align: center; }
+}
+@media (max-width: 500px) {
+  html[lang="ja"] #world-title { font-size: clamp(1.375rem, 7.6vw, 1.8rem); }
+  html[lang="ja"] .world-card h3,
+  html[lang="ja"] .world-dialog .live-note-heading h2 { word-break: normal; letter-spacing: 0; }
+  html[lang="ja"] .world-ishtar :is(h3, h2) { max-inline-size: 8.15em; text-wrap: wrap; line-break: strict; }
+  html[lang="ja"] .world-emerald h3 { max-inline-size: 5em; }
+  html[lang="ja"] .world-tenmarche-talk h3 { max-inline-size: 7em; }
+  html[lang="ja"] .world-card p { word-break: auto-phrase; }
+}
+@media (max-width: 365px) {
+  .world-card { padding-inline: 8px; }
+  .world-card h3 { font-size: .875rem; }
+}

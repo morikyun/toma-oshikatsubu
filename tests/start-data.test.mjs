@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {locales} from '../public/assets/locales.js';
+import {analyticsDom} from './support/analytics-dom.mjs';
 
 const read = async name => JSON.parse(await readFile(new URL(`../content/${name}.json`, import.meta.url), 'utf8'));
 const [stories, concerts, works] = await Promise.all(['ishtar-story', 'live-history', 'music-works'].map(read));
@@ -98,5 +99,65 @@ test('all guide entries and cross-links are present in static HTML in each langu
     }
     for (const work of works) assert.ok(music.includes(`href="${work.url}"`));
     for (const episode of stories.find(s=>s.id==='new-life').episodes) assert.ok(music.includes(`href="${episode.url}"`));
+  }
+});
+
+const guideDom = async path => analyticsDom(await readFile(new URL('../dist' + path + 'index.html', import.meta.url), 'utf8'));
+const href = node => node.getAttribute('href');
+const watch = id => 'https://www.youtube.com/watch?v=' + id;
+
+test('six world cards open labelled dialogs and keep a local glossary fallback in every language', async () => {
+  const ids = ['ishtar', 'kamimusuhi', 'emerald', 'kamigoto', 'keu', 'tenmarche-talk'];
+  for (const {prefix} of locales) {
+    const nodes = await guideDom(prefix + '/start/');
+    assert.ok(nodes.some(n => n.closest('.story-media-link') && href(n) === prefix + '/start/story/#story-media'));
+    const cards = nodes.filter(n => n.tagName === 'a' && n.closest('.world-card'));
+    const dialogs = nodes.filter(n => n.tagName === 'dialog' && n.closest('.world-dialog'));
+    assert.equal(cards.length, ids.length);
+    assert.equal(dialogs.length, ids.length);
+    for (const id of ids) {
+      const glossary = prefix + '/words/#' + id;
+      const card = cards.find(n => href(n) === glossary);
+      assert.ok(card, glossary);
+      assert.equal(card.getAttribute('aria-haspopup'), 'dialog');
+      const dialog = dialogs.find(n => n.getAttribute('id') === card.getAttribute('aria-controls'));
+      assert.ok(dialog, glossary);
+      const inside = nodes.filter(n => n.closest('dialog') === dialog);
+      assert.ok(inside.some(n => n.tagName === 'h2' && n.hasAttribute('id') &&
+        n.getAttribute('id') === dialog.getAttribute('aria-labelledby')));
+      assert.ok(inside.some(n => n.tagName === 'button' && n.closest('form')?.getAttribute('method') === 'dialog'));
+      const paths = inside.filter(n => n.tagName === 'a').map(href);
+      assert.ok(paths.includes(glossary));
+      assert.ok(paths.some(path => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(path)));
+      if (id === 'ishtar') assert.ok(paths.includes(prefix + '/start/story/#story-media'));
+    }
+  }
+});
+
+test('manga, fan playlist and individual films are linked from the matching stories in every language', async () => {
+  const chapter = stories.find(s => s.id === 'new-chapter');
+  const filmIds = chapter.episodes.filter(e => e.videoId).map(e => e.videoId);
+  assert.equal(filmIds.length, 8);
+  unique(filmIds);
+  for (const id of filmIds) assert.match(id, /^[\w-]{11}$/);
+  assert.match(chapter.playlist, /^https:\/\/www\.youtube\.com\/playlist\?list=[\w-]+$/);
+  for (const {prefix} of locales) {
+    const nodes = await guideDom(prefix + '/start/story/');
+    const links = nodes.filter(n => n.tagName === 'a');
+    assert.ok(links.some(n => href(n) === '#story-media'));
+    const media = links.filter(n => n.closest('section')?.getAttribute('id') === 'story-media');
+    for (const item of ['B0H241NDKN','B0FTFGBXP3','B0FTFJPZTS?binding=kindle_edition']) {
+      assert.ok(media.some(n => href(n) === 'https://www.amazon.co.jp/dp/' + item));
+    }
+    const fan = n => n.closest('[data-analytics-fan-channel]')?.dataset.analyticsFanChannel === 'カオス屋みや';
+    assert.ok(media.some(n => href(n) === '#new-chapter'));
+    assert.ok(media.some(n => fan(n) && href(n) === chapter.playlist));
+    assert.ok(media.some(n => fan(n) && href(n) === watch(chapter.episodes[0].videoId)));
+    for (const episode of chapter.episodes) {
+      const row = links.find(n => href(n) === episode.url)?.closest('li');
+      assert.ok(row, episode.title);
+      const films = links.filter(n => n.closest('li') === row && fan(n));
+      assert.deepEqual(films.map(href), episode.videoId ? [watch(episode.videoId)] : [], episode.title);
+    }
   }
 });
