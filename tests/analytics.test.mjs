@@ -72,12 +72,13 @@ test('production loads the supplied GA4 destination once, with advertising disab
   assert.equal(b.scripts[0].src,'https://www.googletagmanager.com/gtag/js?id='+id);
   assert.equal(b.scripts[0].async,true);
   const calls=b.win.dataLayer.map(args=>Array.from(args));
-  assert.deepEqual(calls.map(call=>call[0]),['consent','js','config','event']);
+  assert.deepEqual(calls.map(call=>call[0]),['consent','set','js','event']);
   assert.deepEqual(calls[0],['consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'}]);
-  const [,destination,options]=calls.find(call=>call[0]==='config');
-  assert.equal(destination,id);
+  const [,options]=calls.find(call=>call[0]==='set');
   assert.equal(options.allow_google_signals,false);
   assert.equal(options.allow_ad_personalization_signals,false);
+  assert.equal(options.cookie_domain,b.win.location.hostname);
+  assert.equal(options.cookie_expires,365 * 24 * 60 * 60);
   assert.equal(options.cookie_update,false);
   assert.equal(options.send_page_view,false);
   assert.equal(options.page_location,origin+'/privacy/');
@@ -176,14 +177,30 @@ test('opting out stops an already loaded tag, including changes in another tab a
   }
 });
 
+test('the managed tag sees automatic views disabled at initialization, even on concurrent startup',async()=>{
+  const b=browser();
+  const views=[];
+  // The stream starts on 'js'. A later config cannot undo a view already sent.
+  b.doc.head.appendChild=()=>{
+    let autoView=true;
+    for(const [command,value,params] of b.win.dataLayer){
+      if(command==='set' && 'send_page_view' in value)autoView=value.send_page_view;
+      if(command==='js' && autoView)views.push('automatic');
+      if(command==='event' && value==='page_view')views.push(params.site_language);
+    }
+  };
+  await Promise.all([setupAnalytics(b.win,b.doc),setupAnalytics(b.win,b.doc)]);
+  assert.deepEqual(views,['ja']);
+});
+
 test('page views carry the displayed language before any click, including choices different from the browser',async()=>{
   for(const language of ['ja','en','zh-Hans','zh-Hant']) {
     const path=language==='ja'?'/privacy/?lang=ja':`/${language.toLowerCase()}/privacy/`;
     const b=browser({url:origin+path,language:language==='en'?'ja':'en'});
     b.doc.documentElement.lang=language;
     await setupAnalytics(b.win,b.doc);
-    const config=b.win.dataLayer.map(args=>Array.from(args)).find(call=>call[0]==='config');
-    assert.equal(config[2].site_language,language);
+    const defaults=b.win.dataLayer.find(args=>args[0]==='set')[1];
+    assert.equal(defaults.site_language,language);
     const events=()=>b.win.dataLayer.filter(args=>args[0]==='event').map(args=>[args[1],args[2].site_language]);
     assert.deepEqual(events(),[['page_view',language]]);
     b.documentListeners.click({type:'click',button:0,isTrusted:true,target:analyticsAnchor('<a href="/club/">案内</a>')});
