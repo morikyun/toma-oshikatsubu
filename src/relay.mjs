@@ -62,6 +62,14 @@ function relayComposer({afterExamples=false}={}) {
   </section>`;
 }
 
+const nextPages = `<nav class="container relay-next" aria-labelledby="relay-next-title">
+    <h2 id="relay-next-title">とおまさんを、もっと知りたくなったら。</h2>
+    <ul>
+      <li><a href="/start/"><strong>はじめての方へ</strong><span>おすすめの動画や音楽から、気になる一曲を。</span></a></li>
+      <li><a href="/videos/"><strong>ファンのYouTube</strong><span>同じ気持ちで応援する、ファンの声。</span></a></li>
+    </ul>
+  </nav>`;
+
 export function relayEntrance() {
   return `<section class="container relay-entrance" id="fan-projects" aria-labelledby="relay-entrance-title">
     <div><p class="relay-kicker">TOMA推し活部・ファン主催企画</p><p class="relay-entrance-name">TOMA楽しかったリレー</p>
@@ -112,6 +120,7 @@ export function relayPage() {
     <li><span class="relay-step-icon" aria-hidden="true">✦</span><h3>「私も！」で、つなぐ。</h3><p>みんなの感想を見かけたら、コメントをひとつ。誰かの投稿に「私も！」と返すだけでも参加できます。</p></li>
   </ol></section>
   ${relayComposer()}
+  ${nextPages}
   <section class="container relay-section" id="examples" aria-labelledby="relay-examples-title">
     <div class="relay-heading">
       <h2 id="relay-examples-title">コピーして使える感想の見本</h2>

@@ -171,6 +171,14 @@ test('relay examples are labeled, copy targets are unique, and the confirmed gro
  for(const id of [...targets,...links])assert.ok(ids.has(id),id);
  for(const id of ['how-to','relay-template','examples','gather','relay-talks','relay-setlist','relay-digest','relay-stream'])assert.ok(links.includes(id),id);
 });
+test('the relay leads to the beginner and fan video pages right after the first draft, outside the copied text',()=>{
+ const html=relayPage();
+ const next=html.match(/<nav class="container relay-next"[\s\S]*?<\/nav>/)?.[0];
+ assert.ok(next);
+ assert.deepEqual([...next.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),['/start/','/videos/']);
+ assert.ok(html.indexOf('data-relay-copy="relay-draft"')<html.indexOf(next));
+ assert.ok(html.indexOf(next)<html.indexOf('id="examples"'));
+});
 test('the post-show relay is open on the schedule without reviving pre-show promotions',()=>{
  const entrance=relayEntrance(),page=relayPage();
  assert.ok(entrance.includes(RELAY_PATH));
