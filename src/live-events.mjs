@@ -13,9 +13,10 @@ export function countdownToma(now=Date.now()) {
     <div class="countdown-show">
       <p class="countdown-label"><span>年越し配信特集</span> <span>2026 → 2027</span></p>
       <h2 id="countdown-title" translate="no">COUNT DOWN TOMA！</h2>
-      <p class="countdown-time"><time datetime="2026-12-31T23:30:00+09:00">12月31日（木）23:30</time> <span>〜 <time datetime="${end}">1月1日（金）0:15</time></span></p>
+      <p class="countdown-time"><time datetime="2026-12-31T23:45:00+09:00">12月31日（木）23:45</time> <span>〜 <time datetime="${end}">1月1日（金）0:15</time></span></p>
       <p class="countdown-note">日本時間・予定／どなたでも無料</p>
-      <p>大みそかの夜、とおまさんと一緒に年を越しませんか？<br>視聴用のURLは後日発表されます。</p>
+      <p>大みそかの夜、とおまさんと一緒に年を越しませんか？<br>振り返り視聴は、1月7日（木）23:59（日本時間）までです。</p>
+      <p>${external('https://www.youtube.com/watch?v=sk-fLU-Ybpk','YouTubeで配信ページを開く')}</p>
       ${external('https://ameblo.jp/tomastaff/entry-12988368876.html','公式スタッフブログで詳細を見る')}
     </div>
     <div class="countdown-bell">
