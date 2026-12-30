@@ -88,18 +88,18 @@ test('six dates plus a noninteractive preview, combined filters and expiry on a 
   assert.equal(filters.hidden,true);assert.equal(empty.hidden,false);assert.equal(expand.hidden,true);
 });
 
-test('only the December 22 WHITEBURN concert links to the relay, including refreshed titles and IDs',()=>{
-  const now=Date.parse('2026-12-15T00:00:00+09:00');
-  const concert=data.items.find(event=>event.date==='2026-12-22');
-  for(const [index,title] of ['TOMA LIVE 2026 WHITEBURN 5','TOMA LIVE 2026「WHITEBURN」','WHITE BURN 5','ＷＨＩＴＥＢＵＲＮ ５'].entries()){
+test('only the February 2 WHITEBURN concert links to the relay, including refreshed titles and IDs',()=>{
+  const now=Date.parse('2027-01-12T00:00:00+09:00');
+  const concert=data.items.find(event=>event.date==='2027-02-02');
+  for(const [index,title] of ['TOMA LIVE 2026 WHITEBURN 6','TOMA LIVE 2026「WHITEBURN」','WHITE BURN 6','ＷＨＩＴＥＢＵＲＮ ６'].entries()){
     const html=liveEventRows({items:[{...concert,id:'official-refresh-'+index,title}]},now);
     assert.match(html,/href="\/schedule\/toma-relay\/"/);
     assert.match(html,/href="https:\/\/source-toma.earth\/event\/"/);
   }
-  for(const event of [{...concert,date:'2027-02-02'},{...concert,title:'TOMA ACOUSTIC LIVE 2026'}]){
-    assert.ok(!liveEventRows({items:[event]},now).includes('href="/schedule/toma-relay/"'));
+  for(const event of [{...concert,date:'2026-12-22'},{...concert,title:'TOMA ACOUSTIC LIVE 2026'}]){
+    assert.ok(!liveEventRows({items:[event]},0).includes('href="/schedule/toma-relay/"'));
   }
-  assert.ok(!liveEventRows({items:[concert]},Date.parse('2026-12-23T00:00:00+09:00')).includes('href="/schedule/toma-relay/"'));
+  assert.ok(!liveEventRows({items:[concert]},Date.parse('2027-02-03T00:00:00+09:00')).includes('href="/schedule/toma-relay/"'));
 });
 
 test('only the July 7 Wakayama show gets the spotlight, through the end of the day in Japan',()=>{
