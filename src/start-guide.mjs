@@ -150,7 +150,6 @@ export function startGuide({site, termIndex, esc, ext, layout, heading}) {
     const osaka = item.date==='2025-10-11';
     const more = [
       osaka ? link('/start/story/#new-chapter','「新章が始まる」を読む') : '',
-      item.date==='2026-12-22' ? link('/schedule/toma-relay/', 'TOMA楽しかったリレーへ') : '',
       item.videoId ? ext('https://www.youtube.com/watch?v='+item.videoId,'ダイジェストを見る','text-link','official_youtube') : ''
     ].join('');
     return `<li data-entry="${item.kind}" data-keywords="${esc(kinds[item.kind])} ${esc(item.place)}"${osaka?' id="osaka-2025"':''}>

@@ -3,39 +3,20 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {parse} from 'parse5';
-import {relayPage,relayEntrance,RELAY_PATH,RELAY_START,RELAY_GROUP} from '../src/relay.mjs';
-import {relayTalks} from '../src/relay-talks.mjs';
+import {relayPage,relayEntrance,RELAY_PATH,RELAY_START,RELAY_DAY,RELAY_GROUP} from '../src/relay.mjs';
 import {eventExpiry,eventIsCurrent} from '../public/assets/event-dates.js';
 
-test('fan video pickup shares all talks and the playlist until midnight in Japan; the relay keeps both',()=>{
- const during=Date.parse('2026-12-22T23:59:59.999+09:00'),after=during+1;
- const pickup=relayTalks({pickup:true,now:during});
- const videoIds=html=>[...html.matchAll(/youtube-nocookie\.com\/embed\/([^?]+)/g)].map(match=>match[1]);
- const ids=['sHjHsOp_QOs','sdBXp4BSVK4','SYbjVdHorok','ShJJuqV7ZM8','BF1RkH7axSI','cOYiRnBSyMY','UuOXFnvIJWE'];
- for(const html of [pickup,relayTalks({now:after})]){
-  assert.deepEqual(videoIds(html),ids);
-  for(const id of ids)assert.ok(html.includes(`href="https://www.youtube.com/watch?v=${id}"`));
-  assert.ok(html.includes('href="https://www.youtube.com/playlist?list=PLOvdTKaDamrs"'));
-  assert.ok(html.includes(`対談${ids.length}本＋当日の楽しみ方`));
- }
- assert.ok(pickup.includes(`總水とおまさん出演の、${ids.length}つの対談。`));
- assert.match(pickup,/data-event-date="2026-12-22" hidden/);
- assert.match(pickup,/href="\/schedule\/toma-relay\/"/);
- assert.ok(!pickup.includes('href="#how-to"'));
- assert.equal(relayTalks({pickup:true,now:after}),'');
-});
-
-test('a cached fan pickup expires without a rebuild, including an open or restored tab, without fetching live events',async()=>{
+test('a cached relay entrance expires without a rebuild, including an open or restored tab, without fetching live events',async()=>{
  const source=(await readFile(new URL('../public/assets/events.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
- const end=Date.parse('2026-12-23T00:00:00+09:00');
+ const end=Date.parse('2027-02-03T00:00:00+09:00');
  for(const trigger of ['timer','pageshow','visibilitychange','expired-load']){
   let now=trigger==='expired-load'?end:end-1000,scheduled;
-  const pickup={dataset:{eventDate:'2026-12-22'},hidden:true,hasAttribute:()=>false};
+  const pickup={dataset:{eventDate:'2027-02-02'},hidden:true,hasAttribute:()=>false};
   const handlers={};
   const document={hidden:false,querySelectorAll:selector=>selector==='[data-event-date]'?[pickup]:[],addEventListener:(event,fn)=>{handlers[event]=fn;}};
   vm.runInNewContext(source,{document,window:{addEventListener:(event,fn)=>{handlers[event]=fn;}},Date:{now:()=>now},eventExpiry,eventIsCurrent,
    setInterval:()=>1,clearTimeout:()=>{},setTimeout:(fn,delay)=>{scheduled={fn,delay};return 1;},
-   fetch:()=>{assert.fail('The pickup must not request the live-events API');}
+   fetch:()=>{assert.fail('The entrance must not request the live-events API');}
   });
   if(trigger!=='expired-load'){
    assert.equal(pickup.hidden,false);assert.equal(scheduled.delay,1000);
@@ -52,7 +33,7 @@ test('the relay shows the credited WHITEBURN 5 photos and keeps the shared galle
  assert.ok(gallery);
  assert.ok(html.includes('href="#relay-digest"'));
  assert.doesNotMatch(gallery,/<iframe|<video|youtube/i);
- assert.doesNotMatch(html,/whiteburn-3-|tKrLZ7mfVF8/);
+ assert.doesNotMatch(html,/whiteburn-3-|kanda-myojin/);
  const source='https://ameblo.jp/tomastaff/entry-12988297800.html';
  const photos=part=>[...part.matchAll(/<figure class="relay-live-photo">([\s\S]*?)<\/figure>/g)].map(([,figure])=>{
   assert.match(figure,/<figcaption>.*撮影：松谷亮志.*<\/figcaption>/);
@@ -61,7 +42,7 @@ test('the relay shows the credited WHITEBURN 5 photos and keeps the shared galle
   assert.ok(figure.includes(size));
   return figure.match(/src="\/assets\/relay\/whiteburn-5-(\w+)\.jpg"/)[1];
  });
- const hero=html.slice(0,html.indexOf('id="relay-thanks"'));
+ const hero=html.slice(0,html.indexOf('class="container relay-jumps"'));
  assert.ok(hero.includes(source)&&gallery.includes(source));
  assert.deepEqual(photos(hero),['group']);
  assert.deepEqual(photos(gallery),['backstage','stage','vocal','group']);
@@ -70,7 +51,7 @@ test('the relay shows the credited WHITEBURN 5 photos and keeps the shared galle
 test('every relay photo links to its full image and shares one accessible viewer',()=>{
  const html=relayPage();
  const links=[...html.matchAll(/<a class="relay-photo-open" href="([^"]+)"[^>]*>\s*<img src="([^"]+)"/g)];
- assert.equal(links.length,8);
+ assert.equal(links.length,6);
  assert.equal(links.length,html.match(/<img /g).length);
  for(const [,href,src] of links)assert.equal(href,src);
  assert.equal(html.match(/<dialog /g).length,1);
@@ -79,7 +60,7 @@ test('every relay photo links to its full image and shares one accessible viewer
  assert.match(html,/<button [^>]*data-photo-close autofocus/);
  assert.match(html,/<button [^>]*data-photo-prev aria-label="前の写真"/);
  assert.match(html,/<button [^>]*data-photo-next aria-label="次の写真"/);
- assert.equal(html.match(/ data-photo-gallery/g).length,2);
+ assert.equal(html.match(/ data-photo-gallery/g).length,1);
 });
 
 test('relay photo arrows and swipes stay within the gallery and preserve zoom gestures',async()=>{
@@ -129,10 +110,8 @@ test('relay photo arrows and swipes stay within the gallery and preserve zoom ge
 
 test('relay examples are labeled, copy targets are unique, and the confirmed group is linked',()=>{
  const html=relayPage();
- assert.equal(RELAY_START,'2026-12-04');
- assert.match(html,/「TOMA楽しみリレー」に参加してくれたみなさんへ/);
- assert.match(html,/たくさんの方がバトンをつないでくださって、本当にありがとうございました/);
- assert.ok(html.indexOf('id="relay-letter-title"')<html.indexOf('id="relay-template"'));
+ assert.equal(RELAY_START,'2027-01-12');assert.equal(RELAY_DAY,'2027-02-02');
+ assert.match(html,/datetime="2027-01-12">2027年1月12日（火）</);
  assert.match(html,/実際の参加者の投稿ではありません/);assert.match(html,/AI生成/);
  assert.ok(html.includes(RELAY_GROUP));assert.match(html,/ファンによる自主企画/);
  const ids=new Set(),targets=[],links=[],editors=[];let cards=0,posts=0;
@@ -145,7 +124,7 @@ test('relay examples are labeled, copy targets are unique, and the confirmed gro
   if(attrs.class==='relay-post-text'){
    posts++;
    const post=textOf(node);
-   assert.ok(post.includes('#TOMA楽しかったリレー #WHITEBURN5 #總水とおま #神田明神'));
+   assert.ok(post.includes('#TOMA楽しみリレー #WHITEBURN6 #總水とおま'));
    assert.ok(post.endsWith('https://toma-oshikatsubu.pages.dev'+RELAY_PATH));
   }
   if((attrs.class||'').split(' ').includes('relay-example')){
@@ -159,7 +138,7 @@ test('relay examples are labeled, copy targets are unique, and the confirmed gro
  visit(parse(html));assert.equal(cards,6);assert.equal(targets.length,11);
  assert.equal(new Set(targets).size,targets.length);
  assert.equal(posts,8);
- assert.match(html,/コピーして使える感想の見本/);
+ assert.match(html,/コピーして使える投稿の見本/);
  assert.match(html,/ご自身のSNSやブログに貼り付けて/);
  assert.equal(editors.length,2);
  assert.ok(html.indexOf('id="'+editors[0].id+'"')<html.indexOf('id="examples"'));
@@ -169,7 +148,7 @@ test('relay examples are labeled, copy targets are unique, and the confirmed gro
   assert.ok(html.includes('for="'+editor.id+'"'));
  }
  for(const id of [...targets,...links])assert.ok(ids.has(id),id);
- for(const id of ['how-to','relay-template','examples','gather','relay-talks','relay-setlist','relay-digest','relay-stream'])assert.ok(links.includes(id),id);
+ for(const id of ['how-to','relay-template','examples','gather','relay-live','relay-digest'])assert.ok(links.includes(id),id);
 });
 test('the relay leads to the beginner and fan video pages right after the first draft, outside the copied text',()=>{
  const html=relayPage();
@@ -179,15 +158,28 @@ test('the relay leads to the beginner and fan video pages right after the first 
  assert.ok(html.indexOf('data-relay-copy="relay-draft"')<html.indexOf(next));
  assert.ok(html.indexOf(next)<html.indexOf('id="examples"'));
 });
-test('the post-show relay is open on the schedule without reviving pre-show promotions',()=>{
- const entrance=relayEntrance(),page=relayPage();
+test('the relay for WHITEBURN 6 replaces the post-show relay and leaves the schedule after February 2 in Japan',()=>{
+ const during=Date.parse('2027-02-02T23:59:59.999+09:00'),after=during+1;
+ const entrance=relayEntrance(during),page=relayPage(during);
  assert.ok(entrance.includes(RELAY_PATH));
- assert.match(entrance,/id="fan-projects"/);
- assert.match(page,/<h1 id="relay-title">TOMA楽しかったリレー<\/h1>/);
- for(const html of [entrance,page]){
-  assert.match(html,/TOMA楽しかったリレー/);
-  assert.doesNotMatch(html,/data-event-date|data-relay-closed|募集期間は終了|開演前まで|公演・チケット|あなたは何が楽しみ|#TOMA楽しみリレー/);
- }
+ assert.match(entrance,/id="fan-projects" data-event-date="2027-02-02" hidden/);
+ assert.match(entrance,/1月12日（火）スタート/);
+ assert.match(page,/<h1 id="relay-title">TOMA楽しみリレー<\/h1>/);
+ for(const html of [entrance,page])assert.doesNotMatch(html,/楽しかったリレー|12\/22|2026-12|WHITEBURN5|神田明神へ/);
+ assert.equal(relayEntrance(after),'');
+ assert.match(page,/data-relay-closed [^>]*hidden>/);
+ assert.match(relayPage(after),/data-relay-closed data-relay-until="2027-02-02">このリレーは終了しました/);
+});
+test('an open or restored relay page announces the end without a rebuild',async()=>{
+ const source=(await readFile(new URL('../public/assets/relay.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
+ let now=Date.parse('2027-02-02T23:59:59+09:00'),restore;
+ const closed={dataset:{relayUntil:'2027-02-02'},hidden:true};
+ vm.runInNewContext(source,{eventIsCurrent:date=>eventIsCurrent(date,now),
+  document:{querySelector:key=>key==='[data-relay-closed]'?closed:null,querySelectorAll:()=>[]},
+  window:{addEventListener:(name,fn)=>{if(name==='pageshow')restore=fn;}}});
+ assert.equal(closed.hidden,true);
+ now+=1000;restore();
+ assert.equal(closed.hidden,false);
 });
 test('both editors share a plain-text draft and copy it only on request',async()=>{
  const source=(await readFile(new URL('../public/assets/relay.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
@@ -196,7 +188,7 @@ test('both editors share a plain-text draft and copy it only on request',async()
  function composer(id){
   const note={value:'',addEventListener:(name,handler)=>{if(name==='input')note.update=handler;}};
   const message={textContent:''},editor={hidden:true};
-  const draft={get innerText(){return '楽しかった！\n'+message.textContent+'\n#TOMA楽しかったリレー';}};
+  const draft={get innerText(){return '楽しみ！\n'+message.textContent+'\n#TOMA楽しみリレー';}};
   const button={textContent:'投稿文をコピー',dataset:{relayCopy:id},addEventListener:(name,handler)=>{if(name==='click')button.copy=handler;}};
   const elements={'[data-relay-editor]':editor,textarea:note,'[data-relay-message]':message,'[data-relay-copy]':button};
   return {note,message,editor,button,draft,querySelector:selector=>elements[selector]};
@@ -223,7 +215,7 @@ test('both editors share a plain-text draft and copy it only on request',async()
   assert.ok(buttons.every(button=>button.textContent==='投稿文をコピー'));
   assert.equal(copied,undefined);
   await to.button.copy();
-  assert.equal(copied,'楽しかった！\n'+text.trim()+'\n#TOMA楽しかったリレー');
+  assert.equal(copied,'楽しみ！\n'+text.trim()+'\n#TOMA楽しみリレー');
   assert.equal(to.button.textContent,'コピーしました');
  }
  bottom.note.value='';bottom.note.update();
@@ -234,7 +226,7 @@ test('both editors share a plain-text draft and copy it only on request',async()
 });
 test('copy buttons copy only on a user click and preserve the post text and shared hashtags',async()=>{
  const source=(await readFile(new URL('../public/assets/relay.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
- const text='バトン受け取った！🙌\n12/22、楽しかった！\n#TOMA楽しかったリレー #WHITEBURN5';
+ const text='バトン受け取った！🙌\n12/22、楽しみ！\n#TOMA楽しみリレー #WHITEBURN6';
  for(const blocked of [false,true]){
   let handler,copied=null,selected=false;
   const status={textContent:''},target={innerText:text},button={dataset:{relayCopy:'post'},hidden:true,addEventListener:(name,fn)=>{handler=fn;}};
