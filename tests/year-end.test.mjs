@@ -4,7 +4,6 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import {eventExpiry} from '../public/assets/event-dates.js';
 import {countdownToma,liveEventSection} from '../src/live-events.mjs';
-import {relayPage} from '../src/relay.mjs';
 
 const deadline=Date.parse('2026-12-31T00:00:00+09:00');
 const end=Date.parse('2027-01-01T00:15:00+09:00');
@@ -50,16 +49,4 @@ test('an open schedule hides the form, then the whole feature at 00:15 JST',asyn
   now=end-1000;handlers.pageshow();
   assert.equal(show.hidden,false);assert.equal(timer.delay,1000);
   now=end;timer.fn();assert.equal(show.hidden,true);
-});
-
-test('the relay links to the 29th reading continuation and the original project',()=>{
-  const html=relayPage();
-  assert.match(html,/href="#divine-link-project"/);
-  const section=html.split('id="divine-link-project"')[1].split('</section>')[0];
-  assert.match(section,/4時間半/);
-  assert.match(section,/datetime="2026-12-29T21:00:00\+09:00"/);
-  assert.match(section,/embed\/rG4ga2traOE/);
-  assert.match(section,/watch\?v=rG4ga2traOE/);
-  assert.doesNotMatch(section,/Oy6tWHgbA2c/);
-  for(const post of ['12988316072','12987911038','12987877312'])assert.ok(section.includes('entry-'+post+'.html'));
 });

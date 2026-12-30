@@ -43,7 +43,7 @@ export function showTermLink(id,label,cls='term-link') {
 function liveEventTitle(event,key) {
   const title=`<bdi translate="no">${liveEscape(event.title)}</bdi>`;
   const name=event.title.normalize('NFKC');
-  if(event.date==='2026-12-22'&&/WHITE\s*BURN/i.test(name))
+  if(event.date==='2027-02-02'&&/WHITE\s*BURN/i.test(name))
     return `<a class="live-event-relay" href="/schedule/toma-relay/">${title} <span aria-hidden="true">→</span></a>`;
   const id=key==='live'&&/WHITE\s*BURN/i.test(name)?'whiteburn'
     :key==='acoustic'&&/\bKEU\b/i.test(name)?'keu':showTerms[key]?.[0];
