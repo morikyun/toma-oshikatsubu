@@ -41,6 +41,7 @@ export function showTermLink(id,label,cls='term-link') {
   return `<a class="${cls}" href="/words/#${id}" data-live-term="${id}" aria-haspopup="dialog">${label}</a>`;
 }
 function liveEventTitle(event,key) {
+  if(event.announcement)return liveEscape(event.title);
   const title=`<bdi translate="no">${liveEscape(event.title)}</bdi>`;
   const name=event.title.normalize('NFKC');
   if(event.date==='2027-02-02'&&/WHITE\s*BURN/i.test(name))
@@ -84,11 +85,13 @@ export function liveEventRows(data={},now=Date.now()) {
       const venue=liveEscape(event.venue);
       const page=venuePage(event);
       const pending=event.venue==='後日発表'||event.venue==='横浜（会場は後日発表）';
-      const source=event.organizer
+      const source=event.announcement
+        ? `<p class="live-event-organizer"><span>発表</span> <bdi>${liveEscape(event.announcement)}</bdi></p>`
+        : event.organizer
         ? `<p class="live-event-organizer"><span>主催</span> <bdi translate="no">${liveEscape(event.organizer)}</bdi></p>`
         : `<a class="text-link live-event-link" href="https://source-toma.earth/event/" target="_blank" rel="noopener noreferrer">公式の案内 <span aria-hidden="true">↗</span><span class="sr-only">（外部サイト・新しいタブ）</span></a>`;
       const {key,label}=eventSeries(event.title);
-      return `<li class="live-event-row" data-live-event-row data-event-id="${liveEscape(event.id)}" data-event-place="${liveEscape(event.prefecture)}" data-event-series="${liveEscape(label)}" data-event-date="${event.date}" hidden>
+      return `<li class="live-event-row" data-live-event-row data-event-id="${liveEscape(event.id)}" data-event-place="${liveEscape(event.prefecture)}" data-event-series="${event.announcement?'':liveEscape(label)}" data-event-date="${event.date}" hidden>
     ${page==='2027-wakayama'?wakayamaBubble:''}
     <time class="live-event-date" datetime="${event.date}"><span>${event.date.slice(0,4)}</span><strong>${event.date.slice(5).replace('-','.')}</strong><small>${new Intl.DateTimeFormat('ja-JP',{weekday:'short',timeZone:'Asia/Tokyo'}).format(new Date(event.date+'T12:00:00+09:00'))}曜日</small></time>
     <div class="live-event-detail">${eventSymbol(key)}<h3>${liveEventTitle(event,key)}</h3><p><span class="live-event-prefecture">${liveEscape(event.prefecture)}</span><span${pending?'':' translate="no"'}>${venue}</span>${venueDetails(page)}</p></div>

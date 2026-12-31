@@ -1858,6 +1858,10 @@
     "liveExpand": "Show {count} more",
     "liveCollapse": "Show only the next {count} events",
     "liveVenueDetails": "Show details",
+    "liveDateOnly": "Live show (details to be announced)",
+    "livePlaceTba": "Location to be announced",
+    "liveAnnounced": "Announced on",
+    "liveCountdown": "New Year’s Eve livestream 2026–2027",
     "wakayamaScale": "A first for Toma — nearly 1,000 seats",
     "wakayamaInvitation": "Be part of this miracle.",
     "wakayamaSwirl": "Feel the energy swirl!"
