@@ -29,7 +29,7 @@ test('COUNT DOWN TOMA shows the revised 23:45 start and the official stream',()=
   const html=countdownToma(deadline-1);
   assert.match(html,/datetime="2026-12-31T23:45:00\+09:00">12月31日（木）23:45</);
   assert.doesNotMatch(html,/23:30/);
-  assert.match(html,/watch\?v=sk-fLU-Ybpk/);
+  assert.match(html,/watch\?v=2wFbp0e2B0s/);
   assert.match(html,/振り返り視聴は、1月7日（木）23:59（日本時間）まで/);
 });
 
