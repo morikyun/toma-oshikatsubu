@@ -27,6 +27,21 @@ test('a cached relay entrance expires without a rebuild, including an open or re
  }
 });
 
+test('the relay entrance waits for January 12 in Japan, then appears without a rebuild',async()=>{
+ const source=(await readFile(new URL('../public/assets/events.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
+ const start=Date.parse('2027-01-12T00:00:00+09:00');
+ let now=start-1000,scheduled;
+ const entrance={dataset:{eventFrom:'2027-01-12',eventDate:'2027-02-02'},hidden:true,hasAttribute:()=>false};
+ const document={hidden:false,querySelectorAll:selector=>selector==='[data-event-date]'?[entrance]:[],addEventListener(){}};
+ vm.runInNewContext(source,{document,window:{addEventListener(){}},Date:{now:()=>now,parse:Date.parse},eventExpiry,eventIsCurrent,
+  setInterval:()=>1,clearTimeout(){},setTimeout:(fn,delay)=>{scheduled={fn,delay};return 1;}});
+ assert.equal(entrance.hidden,true);assert.equal(scheduled.delay,1000);
+ now=start;scheduled.fn();
+ assert.equal(entrance.hidden,false);
+ now=Date.parse('2027-02-03T00:00:00+09:00');scheduled.fn();
+ assert.equal(entrance.hidden,true);
+});
+
 test('the relay shows the credited WHITEBURN 5 photos and keeps the shared gallery link',()=>{
  const html=relayPage();
  const gallery=html.match(/<section [^>]*id="relay-digest"[\s\S]*?<\/section>/)?.[0];
@@ -162,7 +177,7 @@ test('the relay for WHITEBURN 6 replaces the post-show relay and leaves the sche
  const during=Date.parse('2027-02-02T23:59:59.999+09:00'),after=during+1;
  const entrance=relayEntrance(during),page=relayPage(during);
  assert.ok(entrance.includes(RELAY_PATH));
- assert.match(entrance,/id="fan-projects" data-event-date="2027-02-02" hidden/);
+ assert.match(entrance,/id="fan-projects" data-event-from="2027-01-12" data-event-date="2027-02-02" hidden/);
  assert.match(entrance,/1月12日（火）スタート/);
  assert.match(page,/<h1 id="relay-title">TOMA楽しみリレー<\/h1>/);
  for(const html of [entrance,page])assert.doesNotMatch(html,/楽しかったリレー|12\/22|2026-12|WHITEBURN5|神田明神へ/);
