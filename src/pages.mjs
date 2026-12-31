@@ -108,10 +108,10 @@ export function renderPages({site, terms, videos, channels, official, snapshot, 
    <div class="after-live-intro"><p class="eyebrow">AFTER THE LIVE</p><h2 id="after-live-title">ライブのあとも、<br>1週間楽しもう。</h2><p>心に残った曲を、もう一度。<br>あの日の余韻を、自分のペースで。</p></div>
    <div class="after-live-copy"><p>オンライン配信のあるライブは、<strong>公演から1週間、アーカイブ動画を視聴できます。</strong></p><p>現地で参加した方も、オンラインでリアルタイム参加した方も、<a href="/words/#toei">燈詠祭り（とうえいまつり）</a>で参加した方も、みなさん対象です。</p><p>好きな場面を繰り返し見たり、当日気づかなかった表情や音を見つけたり。ライブの楽しみは、その日だけで終わりません。</p></div>
    <dl class="after-live-availability">
-    <div><dt>オンライン配信があるライブ</dt><dd><ul><li><a href="/words/#toma-live">TOMA LIVE</a></li><li><a href="/words/#acoustic">TOMA ACOUSTIC LIVE</a></li><li><a href="/words/#kamimusuhi">カミムスヒ</a></li><li><a href="/words/#emerald">エメラルド・タブレット</a></li></ul></dd></div>
+    <div><dt>オンライン配信の実績があるライブ</dt><dd><ul><li><a href="/words/#toma-live">TOMA LIVE</a></li><li><a href="/words/#acoustic">TOMA ACOUSTIC LIVE</a></li><li><a href="/words/#kamimusuhi">カミムスヒ</a></li><li><a href="/words/#emerald">エメラルド・タブレット</a></li></ul><p class="after-live-varies">同じ名前のライブでも、配信のない公演があります。</p></dd></div>
     <div><dt>現在、オンライン配信がないライブ</dt><dd><a href="/words/#kamigoto">神言 -kamigoto-</a></dd></div>
    </dl>
-   <p class="after-live-note">視聴方法やアーカイブの終了日時は、参加した公演の案内をご確認ください。</p>
+   <p class="after-live-note">配信の有無は、公演ごとに異なります。視聴方法やアーカイブの終了日時とあわせて、参加する公演の公式案内をご確認ください。</p>
   </div>
  </section>`);
 
