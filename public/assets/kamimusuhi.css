@@ -1,0 +1,33 @@
+.kamimusuhi-feature{margin-bottom:clamp(46px,6vw,80px);padding:clamp(24px,4vw,54px);border:1px solid #bfd0c8;border-top:5px solid #547e79;border-radius:8px;background:radial-gradient(circle at 100% 0,#f3d9c3,transparent 38%),#eef3ec}
+.kamimusuhi-feature p{font-size:15px;line-height:1.9;margin:0 0 16px}
+.kamimusuhi-main{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,60px);align-items:center}
+.kamimusuhi-main>*{min-width:0}
+.kamimusuhi-feature .kamimusuhi-label{color:#3d6560;font-size:14px;font-weight:700;letter-spacing:.06em;margin-bottom:8px}
+.kamimusuhi-feature h2{font:600 clamp(32px,4.4vw,56px)/1.35 var(--serif);letter-spacing:.06em;margin:0 0 12px}
+.kamimusuhi-feature .kamimusuhi-lead{font:600 clamp(17px,1.7vw,22px)/1.7 var(--serif);word-break:auto-phrase;text-wrap:balance}
+.kamimusuhi-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:24px}
+.kamimusuhi-actions .button{white-space:normal;line-height:1.6}
+.kamimusuhi-feature .text-link{font-size:14px;color:#345c57;text-decoration:underline;text-underline-offset:5px}
+.kamimusuhi-main dl{margin:0;padding:8px 24px;border-radius:6px;background:#fffdf9}
+.kamimusuhi-main dl>div{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.kamimusuhi-main dl>div:last-child{border:0}
+.kamimusuhi-main dt{color:#3d6560;font-size:14px;font-weight:700}
+.kamimusuhi-main dd{margin:0;font-size:15px;font-weight:600;line-height:1.7}
+.kamimusuhi-main small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.kamimusuhi-talk{margin-top:clamp(28px,4vw,46px);padding-top:clamp(24px,3vw,36px);border-top:1px solid #bfd0c8}
+.kamimusuhi-talk h3{font:600 clamp(20px,2.2vw,28px)/1.5 var(--serif);margin:0 0 10px}
+.kamimusuhi-talk ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;list-style:none;margin:22px 0 0;padding:0}
+.kamimusuhi-talk li{padding:22px 24px;border-radius:6px;background:#fffdf9}
+.kamimusuhi-talk h4{font:600 18px/1.6 var(--serif);margin:0 0 8px}
+.kamimusuhi-talk li p{margin-bottom:12px}
+.kamimusuhi-talk .text-link{gap:7px}
+.kamimusuhi-more{margin-top:24px}
+.kamimusuhi-more p{margin-bottom:8px}
+@media(max-width:900px){.kamimusuhi-main{grid-template-columns:1fr}}
+@media(max-width:620px){
+  .kamimusuhi-feature{padding:24px 20px}
+  .kamimusuhi-talk ul{grid-template-columns:1fr}
+  .kamimusuhi-talk li{padding:18px}
+  .kamimusuhi-main dl{padding:4px 16px}
+  .kamimusuhi-actions .button{width:100%;justify-content:center}
+}
