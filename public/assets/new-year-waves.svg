@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="96" height="112" viewBox="0 0 96 112">
+ <defs><g id="w"><circle r="47" fill="#293146"/><g fill="none" stroke="#e2c58a"><circle r="46.4" stroke-width="1.6"/><circle r="36" stroke-opacity=".75"/><circle r="26" stroke-opacity=".75"/><circle r="16" stroke-opacity=".75"/></g><circle r="6" fill="#e2c58a" fill-opacity=".8"/></g></defs>
+ <use xlink:href="#w" x="0" y="49"/><use xlink:href="#w" x="96" y="49"/>
+ <use xlink:href="#w" x="48" y="73"/>
+ <use xlink:href="#w" x="0" y="97"/><use xlink:href="#w" x="96" y="97"/>
+ <use xlink:href="#w" x="48" y="121"/>
+ <use xlink:href="#w" x="0" y="145"/><use xlink:href="#w" x="96" y="145"/>
+</svg>
