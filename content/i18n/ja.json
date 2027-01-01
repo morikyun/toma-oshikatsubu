@@ -1858,6 +1858,10 @@
     "liveExpand": "残り{count}件を表示",
     "liveCollapse": "直近の{count}件に戻す",
     "liveVenueDetails": "公演の詳細",
+    "liveDateOnly": "ライブ（詳細は後日発表）",
+    "livePlaceTba": "開催地未発表",
+    "liveAnnounced": "発表",
+    "liveCountdown": "年越し配信 2026–2027",
     "wakayamaScale": "初の1000人規模へ。",
     "wakayamaInvitation": "この奇跡の当事者となり",
     "wakayamaSwirl": "渦を体感せよ！"

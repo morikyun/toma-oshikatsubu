@@ -54,6 +54,7 @@ test('new event entries keep split titles, city-only dates and leap day separate
 
 test('a guest appearance survives refresh, outages and an empty official list, but never duplicates or outlives its date',async()=>{
   const snapshot=JSON.parse(await fs.readFile(new URL('../content/live-events.json',import.meta.url),'utf8'));
+  snapshot.items=snapshot.items.filter(event=>!event.announcement);
   const guest=snapshot.items.find(event=>event.date==='2027-07-07');
   assert.equal(guest.venue,'和歌山城ホール');
   let time=Date.parse('2026-12-24T10:00:00Z'),html=newPage(annual2027);
@@ -72,6 +73,24 @@ test('a guest appearance survives refresh, outages and an empty official list, b
   assert.deepEqual((await load()).items,[guest]);
   time=Date.parse('2027-07-08T00:00:00+09:00')-LIVE_EVENT_TTL;
   assert.deepEqual((await load()).items,[]);
+});
+
+test('dates announced without details survive refresh and outages until the official site lists that day',async()=>{
+  const snapshot=JSON.parse(await fs.readFile(new URL('../content/live-events.json',import.meta.url),'utf8'));
+  const announced=snapshot.items.filter(event=>event.announcement);
+  assert.deepEqual(announced.map(event=>event.date),['2027-08-08','2027-11-11']);
+  let time=Date.parse('2027-01-01T10:00:00+09:00'),html=newPage(annual2027);
+  const handler=createLiveEventsHandler(snapshot,{now:()=>time,fetcher:async()=>new Response(html)});
+  const load=async()=>{time+=LIVE_EVENT_TTL;return (await (await handler.fetch(request())).json()).items;};
+  const first=await load();
+  assert.deepEqual(first.filter(event=>event.announcement),announced);
+  assert.deepEqual(first.map(event=>event.date),first.map(event=>event.date).sort());
+  html='<html>Maintenance</html>';
+  assert.deepEqual(await load(),first);
+  html=newPage('<h3>KAMIORI</h3><p>2027.08.08</p><p>TOKYO</p><p>2027.11.11 公演中止</p><p>TOKYO</p>');
+  const listed=await load();
+  assert.deepEqual(listed.filter(event=>event.date==='2027-08-08').map(event=>event.title),['KAMIORI']);
+  assert.ok(!listed.some(event=>event.date==='2027-11-11'));
 });
 
 test('new dates, corrected venues and rescheduled dates replace prior source data without duplicate cards',()=>{

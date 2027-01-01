@@ -105,6 +105,16 @@ test('only the February 2 WHITEBURN concert links to the relay, including refres
   assert.ok(!liveEventRows({items:[concert]},Date.parse('2027-02-03T00:00:00+09:00')).includes('href="/schedule/toma-relay/"'));
 });
 
+test('a date-only announcement names its source without an official link or a series filter',()=>{
+  const event=snapshot.items.find(item=>item.date==='2027-08-08');
+  const html=liveEventRows({items:[event]},0);
+  assert.match(html,/ライブ（詳細は後日発表）/);
+  assert.match(html,/開催地未発表/);
+  assert.match(html,/年越し配信 2026–2027/);
+  assert.match(html,/data-event-series=""/);
+  assert.doesNotMatch(html,/source-toma\.earth|data-live-term/);
+});
+
 test('only the July 7 Wakayama show gets the spotlight, through the end of the day in Japan',()=>{
   const end=eventExpiry('2027-07-07');
   const concert=snapshot.items.find(item=>item.date==='2027-07-07');

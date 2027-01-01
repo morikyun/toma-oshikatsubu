@@ -97,7 +97,7 @@ function liveOverview(lines) {
   return items;
 }
 
-export function parseOfficialLiveEvents(html,now=Date.now(),guestEvents=[]) {
+export function parseOfficialLiveEvents(html,now=Date.now(),guestEvents=[],announcedEvents=[]) {
   if(typeof html!=='string'||html.length>2_000_000)throw Error('INVALID_EVENT_PAGE');
   const tree=liveTree(html),list=liveFind(tree,node=>liveClass(node,'event-list')||liveClass(node,'post-list'))[0];
   if(!list)throw Error('EVENT_LAYOUT_CHANGED');
@@ -146,18 +146,24 @@ export function parseOfficialLiveEvents(html,now=Date.now(),guestEvents=[]) {
     const key=liveKey(event);
     if(!merged.get(key)?.stopped)merged.set(key,event);
   }
+  // Dates announced before any details stay only until the official site lists
+  // something on that day, including a cancellation.
+  const listed=new Set([...merged.values()].map(event=>event.date));
+  const announced=announcedEvents.filter(event=>!listed.has(event.date)&&eventIsCurrent(event.date,now));
   return [...merged.values()]
     .filter(event=>!event.stopped&&eventIsCurrent(event.date,now))
     .map(({date,title,prefecture,venue,organizer})=>({
       id:'live-'+date+'-'+encodeURIComponent(liveSeries(title)),date,title,prefecture,venue,...(organizer?{organizer}:{})
     }))
+    .concat(announced)
     .sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,'ja'));
 }
 
 export function createLiveEventsHandler(snapshot,dependencies={}) {
   const fetcher=dependencies.fetcher||fetch, now=dependencies.now||Date.now;
   const guestEvents=snapshot.items.filter(item=>item.organizer);
-  const key='official-live-events:'+snapshot.checkedAt;let memory=null,inflight=null;
+  const announcedEvents=snapshot.items.filter(item=>item.announcement);
+  const key='official-live-events:v2:'+snapshot.checkedAt;let memory=null,inflight=null;
   async function refresh(env) {
     let cached=memory;
     if(!cached||cached.retryAt<=now()) {try {cached=await env.YOUTUBE_CACHE?.get(key,'json')||cached;}catch{}}
@@ -167,7 +173,7 @@ export function createLiveEventsHandler(snapshot,dependencies={}) {
     try {
       const response=await fetcher(LIVE_EVENT_URL,{signal:AbortSignal.timeout(12000),redirect:'error',headers:{Accept:'text/html'}});
       if(!response.ok)throw Error('EVENT_SOURCE_UNAVAILABLE');
-      const items=parseOfficialLiveEvents(await response.text(),now(),guestEvents);
+      const items=parseOfficialLiveEvents(await response.text(),now(),guestEvents,announcedEvents);
       data={items,sourceUrl:LIVE_EVENT_URL,checkedAt:new Date(now()).toISOString(),mode:'official',stale:false};
     } catch {
       data={items:previous.items||[],sourceUrl:LIVE_EVENT_URL,checkedAt:previous.checkedAt||null,mode:'unavailable',stale:true};

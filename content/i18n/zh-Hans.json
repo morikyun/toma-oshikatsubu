@@ -1858,6 +1858,10 @@
     "liveExpand": "查看其余{count}场",
     "liveCollapse": "只看最近的{count}场",
     "liveVenueDetails": "演出详情",
+    "liveDateOnly": "现场演出（详情待公布）",
+    "livePlaceTba": "举办地待公布",
+    "liveAnnounced": "公布于",
+    "liveCountdown": "跨年直播 2026–2027",
     "wakayamaScale": "首次走进千人规模的会场。",
     "wakayamaInvitation": "亲身参与这场奇迹，",
     "wakayamaSwirl": "感受能量的漩涡！"
