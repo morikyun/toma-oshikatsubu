@@ -279,3 +279,7 @@ npm run package
 全ページの初期HTMLに、画像の絶対URL、種類・縦横サイズ・代替テキストを含むOpen Graphタグと、X向けの `summary_large_image` を出力します。各ページのタイトルと説明文を使い、画像だけを共通にしています。[Open Graphの仕様](https://ogp.me/)に従って設定しています。画像は静的ファイルとして配信され、JavaScriptやYouTube APIキーを必要としません。
 
 Cloudflare PagesへZIPを再アップロードした後に公開されます。既存の投稿プレビューはSNS側にキャッシュされる場合があるため、公開直後に以前の表示が残るときは各SNSで再取得が必要な場合があります。
+
+## お正月の特別表示（2027年）
+
+トップページの最初の画面を、日本時間の2027年1月1日から1月7日まで、お正月のデザインに切り替えます。期間と内容は `src/new-year.mjs`、見た目は `public/assets/new-year.css`、切り替えは `public/assets/new-year.js` です。1月8日0時になると、再公開しなくても通常の表示に戻ります。JavaScriptが無効な場合は通常の表示です。
