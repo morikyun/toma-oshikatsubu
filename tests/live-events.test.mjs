@@ -97,8 +97,11 @@ test('only the February 2 WHITEBURN concert links to the relay, including refres
     assert.match(html,/href="https:\/\/source-toma.earth\/event\/"/);
   }
   for(const event of [{...concert,date:'2026-12-22'},{...concert,title:'TOMA ACOUSTIC LIVE 2026'}]){
-    assert.ok(!liveEventRows({items:[event]},0).includes('href="/schedule/toma-relay/"'));
+    assert.ok(!liveEventRows({items:[event]},event.date==='2026-12-22'?0:now).includes('href="/schedule/toma-relay/"'));
   }
+  const before=liveEventRows({items:[{...concert,title:'TOMA LIVE 2026「WHITEBURN」'}]},now-1);
+  assert.ok(!before.includes('href="/schedule/toma-relay/"'));
+  assert.match(before,/data-live-term="whiteburn"/);
   assert.ok(!liveEventRows({items:[concert]},Date.parse('2027-02-03T00:00:00+09:00')).includes('href="/schedule/toma-relay/"'));
 });
 

@@ -90,12 +90,14 @@ function update() {
   const now = Date.now();
   const entries = [...document.querySelectorAll('[data-event-date]'),...document.querySelectorAll('[data-event-until]')];
   const rows = entries.filter(element => element.hasAttribute('data-live-event-row'));
-  let upcomingExpiry=Infinity;
+  let nextChange=Infinity;
   for (const element of entries) {
-    const {eventUntil,eventDate}=element.dataset;
+    const {eventUntil,eventDate,eventFrom}=element.dataset;
+    // An optional start keeps an announcement hidden until that day begins in Japan.
+    const start=eventFrom?Date.parse(eventFrom+'T00:00:00+09:00'):-Infinity;
     const end=eventUntil?Date.parse(eventUntil):eventExpiry(eventDate);
-    element.hidden=!(now<end);
-    if(now<end)upcomingExpiry=Math.min(upcomingExpiry,end);
+    element.hidden=!(now>=start&&now<end);
+    if(now<end)nextChange=Math.min(nextChange,now<start?start:end);
   }
   // Rebuild the choices from every unexpired row, including the folded dates.
   current=rows.filter(row=>!row.hidden);
@@ -105,8 +107,8 @@ function update() {
   }
   displayEvents();
   document.querySelectorAll('[data-live-events-empty]').forEach(element => { element.hidden = current.length > 0; });
-  // Recheck at the next deadline, and at least daily to stay within timer limits.
-  if (Number.isFinite(upcomingExpiry)) timer = setTimeout(update,Math.min(upcomingExpiry - now,24 * 60 * 60 * 1000));
+  // Recheck at the next start or deadline, and at least daily to stay within timer limits.
+  if (Number.isFinite(nextChange)) timer = setTimeout(update,Math.min(nextChange - now,24 * 60 * 60 * 1000));
 }
 
 async function refreshLiveEvents() {

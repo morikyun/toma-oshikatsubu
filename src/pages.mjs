@@ -6,7 +6,7 @@ import {feedbackPage} from './feedback.mjs';
 import {tomochanPage,tomochanEntrance} from './tomochan.mjs';
 import {KAMIMUSUHI_DAY,kamimusuhiFeature} from './kamimusuhi.mjs';
 import {countdownToma,liveEventSection,fanEventFeature} from './live-events.mjs';
-import {relayPage,relayEntrance,RELAY_DAY} from './relay.mjs';
+import {relayPage,relayEntrance,RELAY_START,RELAY_DAY} from './relay.mjs';
 import {isPublishedFanVideo} from '../public/assets/youtube-rules.js';
 import {blogSection,communityBlogSection} from '../public/assets/blog-views.js';
 import {searchPageTitle} from './seo.mjs';
@@ -151,7 +151,7 @@ export function renderPages({site, terms, videos, channels, official, snapshot, 
 
  pages['schedule/index.html'] = layout('schedule','これからの予定','總水とおまさんの今後のライブ予定、ファンイベント、YouTubeの配信予定と直近の動画をご案内します。',`
  ${pageIntro('SOMETHING TO LOOK FORWARD TO','次の楽しみを、<br>見つけよう。','気になる配信を見てみる。ライブの予定を確かめる。<br>次の一歩につながる情報を、ここから。')}
- <nav class="container schedule-jumps" aria-label="予定の種類">${eventIsCurrent(KAMIMUSUHI_DAY,now)?`<a href="#kamimusuhi-okinawa" data-event-date="${KAMIMUSUHI_DAY}">1/11 カミムスヒ特集 ↓</a>`:''}<a href="#live-events">ライブ・イベント ↓</a>${eventIsCurrent(RELAY_DAY,now)?`<a href="#fan-projects" data-event-date="${RELAY_DAY}">ファン主催の企画 ↓</a>`:''}<a href="#youtube-schedule">配信・プレミア公開 ↓</a><a href="#recent-youtube">直近のYouTube配信 ↓</a></nav>
+ <nav class="container schedule-jumps" aria-label="予定の種類">${eventIsCurrent(KAMIMUSUHI_DAY,now)?`<a href="#kamimusuhi-okinawa" data-event-date="${KAMIMUSUHI_DAY}">1/11 カミムスヒ特集 ↓</a>`:''}<a href="#live-events">ライブ・イベント ↓</a>${eventIsCurrent(RELAY_DAY,now)?`<a href="#fan-projects" data-event-from="${RELAY_START}" data-event-date="${RELAY_DAY}" hidden>ファン主催の企画 ↓</a>`:''}<a href="#youtube-schedule">配信・プレミア公開 ↓</a><a href="#recent-youtube">直近のYouTube配信 ↓</a></nav>
  ${countdownToma(now)}
  ${kamimusuhiFeature(now)}
  ${liveEventSection(liveEvents,now,termIndex)}
