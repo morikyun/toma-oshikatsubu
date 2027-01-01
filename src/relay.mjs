@@ -71,7 +71,7 @@ const nextPages = `<nav class="container relay-next" aria-labelledby="relay-next
 
 export function relayEntrance(now=Date.now()) {
   if(!eventIsCurrent(RELAY_DAY,now))return '';
-  return `<section class="container relay-entrance" id="fan-projects" data-event-date="${RELAY_DAY}" hidden aria-labelledby="relay-entrance-title">
+  return `<section class="container relay-entrance" id="fan-projects" data-event-from="${RELAY_START}" data-event-date="${RELAY_DAY}" hidden aria-labelledby="relay-entrance-title">
     <div><p class="relay-kicker">TOMA推し活部・ファン主催企画</p><p class="relay-entrance-name">TOMA楽しみリレー</p>
       <h2 id="relay-entrance-title">2/2、あなたは<br>何が楽しみ？</h2>
       <p>大阪で開かれるWHITEBURN 6に向けて、1月12日（火）スタート。<br>あなたの「楽しみ！」を、いつものSNSでつなぎませんか。</p>
