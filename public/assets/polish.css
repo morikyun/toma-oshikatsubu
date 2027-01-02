@@ -179,3 +179,6 @@ body{font-size:1rem}
  .hero h1{font-size:1.75rem}
  .art-caption b{font-size:1rem;letter-spacing:0;white-space:nowrap}
 }
+
+/* The artist name is part of the home page heading. */
+.hero h1 .hero-name{display:block;font-size:clamp(17px,1.5vw,21px);line-height:1.6;letter-spacing:.06em;color:#79663f;margin-bottom:10px}
